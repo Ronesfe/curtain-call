@@ -1,151 +1,137 @@
-# 커튼콜
+# Curtain Call
 
-[English](README.en.md)
+[한국어](README.ko.md)
 
-AI와 사람이 섞여 앉는 즉흥 추리극입니다. 인랑 게임(마피아)의 규칙 위에 인물마다 비밀 카드가 있고, 날마다 단서가 하나씩 나옵니다. 누가 인랑이고 누가 AI였는지는 막이 내린 뒤 커튼콜에서 한 명씩 밝힙니다.
+An improvised mystery play where AI and people sit side by side. It runs on the rules of Werewolf (Mafia), but every character also carries a secret card, and each day a new clue comes to light. Who was a Werewolf, and who was an AI, is revealed one by one in the curtain call after the game.
 
-![생방송 화면. 붉은 달 아래 저택의 창에 참가자가 서 있고, 죽은 사람의 창은 불이 꺼져 있다](docs/live.png)
+![The live page. Players stand in the windows of a mansion under a red moon, and the windows of the dead are dark](docs/live.png)
 
-처음부터 들어 있는 극본은 **이름 없는 초대장**입니다. 십 년 전 하룻밤 사이에 사라진 저택 주인과 얽힌 사람들이, 누가 보냈는지 모르는 초대장을 받고 그 저택에 모입니다. 극본은 새로 써서 갈아 끼울 수 있습니다.
+*The screenshots show the Korean version. The pages, the prompts and the play all switch to English.*
 
-## 이런 일이 벌어집니다
+The play that comes with it is **The Unsigned Invitation**. Ten years ago the master of a mansion vanished overnight. Tonight the people tied to that night gather there, each holding an invitation nobody signed. You can write your own play and swap it in.
 
-실제로 돌린 다섯 명짜리 판의 한 대목입니다. 말과 속마음은 모두 AI가 그 자리에서 지어낸 것입니다.
+![The page after the curtain falls. Each line shows the role, the model name and the private thought](docs/open.png)
 
-> **2일째 단서.** 부엌 벽에서 십 년 전 식단표가 나왔다. 노인이 사라진 날 저녁에 '두 사람 몫, 국은 식혀서'라고 적혀 있다.
->
-> **오민재** (딥시크, 마을 사람. 숨기는 것: 그때 이 저택의 요리사였다)
-> 그 식단표, 그날 저녁 차린 사람이 바로 나다. 손님이 있었다는 걸 내가 아는 건 내가 그 밥을 차렸기 때문이고, 다투는 소리도 그날 밤 들었지만 그건 나중에 하자.
->
-> *속마음: 식단표가 벌써 나온 마당에 숨기다 들키면 더 의심받는다. 지금 내 입으로 말하는 게 낫다.*
->
-> **한유리** (클로드 오퍼스 5.6, 인랑. 숨기는 것: 사라진 노인의 손녀다)
->
-> *속마음: 민재 씨가 그날 밤 들었다는 다툼 소리는 할아버지의 마지막 흔적이니, 그 사람은 살려 두고 끝까지 캐물어야 한다.*
+## What it does
 
-유리는 민재를 끝까지 살려 두었고, 민재의 표를 얻어 이겼습니다. 민재는 커튼콜에서야 유리가 인랑이었다는 것을 알았습니다.
+- 5 to 9 players. Anywhere from zero to all of them can be people; AI takes the remaining seats.
+- Every seat can be a different model. You can mix APIs and subscription CLIs (Claude Code, Codex, Antigravity).
+- Spectators watch live through a link. Secrets are never sent to their browser until the game is over.
+- A finished game can be written up as a short story.
+- English and Korean. Character names can be drawn at random from Korean, English, Japanese, French or Spanish lists.
+- Needs only Python 3.10 or later. Nothing to install.
 
-막이 내리면 속마음, 밤에 있었던 일, 누가 어떤 모델이었는지가 모두 열립니다.
+## Getting started
 
-![막이 내린 뒤의 화면. 대사마다 역할과 모델 이름, 속마음이 함께 보인다](docs/open.png)
-
-## 할 수 있는 것
-
-- 5명부터 9명까지. 사람은 0명부터 전원까지 앉을 수 있고, 남은 자리는 AI가 채웁니다.
-- 자리마다 다른 AI 모델을 앉힐 수 있습니다. API와 구독 CLI(Claude Code, Codex, Antigravity)를 섞어 쓸 수 있습니다.
-- 구경하는 사람은 링크로 생방송을 봅니다. 비밀은 끝날 때까지 서버가 아예 보내지 않습니다.
-- 끝난 판은 소설로 뽑을 수 있습니다.
-- 한국어와 영어로 할 수 있습니다. 주인 화면의 `언어 / Language` 에서 바꾸면 극본, 진행, 화면이 함께 바뀝니다.
-- 인물 이름을 한국, 영미, 일본, 프랑스, 스페인 이름으로 판마다 새로 뽑을 수 있습니다.
-- 파이썬 3.10 이상만 있으면 됩니다. 따로 설치할 것이 없습니다.
-
-## 시작하기
-
-모델 없이 화면만 먼저 보려면:
+To look around without any model:
 
 ```
-python server.py --demo
+python server.py --demo --en
 ```
 
-주인 화면은 http://127.0.0.1:8910, 손님 화면은 http://127.0.0.1:8911 입니다.
+The owner page is http://127.0.0.1:8910 and the guest page is http://127.0.0.1:8911.
 
-진짜로 하려면 `python server.py` 를 한 번 실행합니다. `config.example.json` 을 복사한 `config.json` 이 생깁니다. 여기에 쓸 모델을 적고 서버를 다시 켭니다. 주인 화면은 8900, 손님 화면은 8901 입니다. 주인 화면에서 모델을 켜고 `불러 보기` 로 답이 오는지 확인한 뒤 `바로 시작` 을 누릅니다.
+To play for real, run `python server.py --en` once. It creates `config.json` from `config.example.en.json`. Add your models there and start the server again. The owner page is on port 8900 and the guest page on 8901. On the owner page, turn on your models, press `Try calling it` to see that they answer, then press `Start now`.
 
-## 모델 적기
+`--en` only matters the first time. After that, use the language menu on the owner page. The language follows the play, so choosing English also picks an English play.
 
-| `kind` | 부르는 것 | 꼭 적을 칸 |
+## Describing models
+
+| `kind` | What it calls | Required fields |
 |---|---|---|
-| `openai` | OpenAI와 같은 꼴의 API. OpenAI, OpenRouter, LM Studio, Ollama, vLLM, llama.cpp | `base_url`, `model`, 키가 필요하면 `key_env` |
+| `openai` | Any OpenAI-style API: OpenAI, OpenRouter, LM Studio, Ollama, vLLM, llama.cpp | `base_url`, `model`, and `key_env` if a key is needed |
 | `claude` | Claude Code CLI | `model` |
 | `codex` | Codex CLI | `model` |
 | `agy` | Antigravity CLI | `model` |
-| `command` | 직접 만든 프로그램 | `command` |
+| `command` | Your own program | `command` |
 
-API 키는 `config.json` 에 적지 않습니다. `key_env` 에 환경 변수의 이름을 적고, 키는 그 환경 변수에 넣어 두세요.
+Do not put API keys in `config.json`. Put the name of an environment variable in `key_env` and keep the key in that variable.
 
-`command` 는 표준 입력으로 `{"model", "effort", "temperature", "max_tokens", "system", "user"}` JSON을 받고, 표준 출력으로 답만 내보내면 됩니다.
+A `command` program receives `{"model", "effort", "temperature", "max_tokens", "system", "user"}` as JSON on standard input and prints only the answer to standard output.
 
-모델마다 따로 정할 수 있는 칸입니다. 굵은 것은 주인 화면에서도 바꿀 수 있습니다.
+Each model can have its own settings. Those in bold can also be changed on the owner page.
 
-| 칸 | 뜻 |
+| Field | Meaning |
 |---|---|
-| **`on`** | 이번 판에 앉힐지 |
-| **`effort`** | 생각 강도. 모델이 받는 값을 그대로 적습니다 |
-| **`temperature`**, **`max_tokens`** | 온도와 답 길이 한도. CLI에는 쓰이지 않습니다 |
-| **`strength`** | `강` 또는 `약`. 인랑 편과 마을 편에 강한 모델이 고르게 가도록 나눌 때 씁니다 |
-| **`character`**, **`role`** | 맡을 인물과 역할을 고정합니다 |
-| **`max_seats`** | 한 판에서 맡을 수 있는 자리 수. 비우면 모델이 모자랄 때 여러 자리를 맡습니다 |
-| **`extra`** | 이 모델에게만 더할 지시 |
-| `parallel`, `gate` | 한꺼번에 부를 수. 같은 키를 쓰는 모델끼리는 `gate` 를 같은 이름으로 적습니다 |
-| `timeout` | 답을 기다리는 시간(초) |
-| `body` | API 요청에 그대로 더할 칸 |
+| **`on`** | Whether it takes a seat |
+| **`effort`** | Reasoning effort, passed on exactly as the model expects it |
+| **`temperature`**, **`max_tokens`** | Not used by the CLIs |
+| **`strength`** | `strong` or `weak`. Used to spread strong models across both sides |
+| **`character`**, **`role`** | Fix the character (name as written in the play) and the role (`Werewolf`, `Seer`, `Bodyguard`, `Villager`, `Traitor`) |
+| **`max_seats`** | How many seats it may take in one game. If empty, it takes several when models run short |
+| **`extra`** | Extra instructions for this model only |
+| `parallel`, `gate` | How many calls at once. Models that share a key should have the same `gate` |
+| `timeout` | Seconds to wait for an answer |
+| `body` | Extra fields added to the API request as they are |
 
-구독 CLI는 도구를 모두 끄고 빈 임시 폴더에서 부릅니다. 이 프로그램은 로그인 정보를 읽거나 옮기지 않고, 이미 깔려 있는 공식 CLI를 그대로 실행할 뿐입니다. 그래도 구독으로 이렇게 써도 되는지는 회사마다 다르고 바뀝니다. **쓰기 전에 직접 확인하고, 자기 계정으로 자기 컴퓨터에서만 쓰세요.** 남에게 서비스로 열어 두거나 여러 사람이 쓸 거라면 API 키를 쓰세요.
+The subscription CLIs are called with all tools turned off, in an empty temporary folder. This program does not read or move your login. It only runs the official CLI you already have. Whether a subscription may be used this way differs by company and changes over time. **Check for yourself first, and use only your own account on your own computer.** If you run this as a service or for many people, use API keys.
 
-- Claude Code: [법률과 준수 안내](https://code.claude.com/docs/en/legal-and-compliance)
-- Codex: [ChatGPT 요금제로 Codex 쓰기](https://help.openai.com/en/articles/11369540)
-- Antigravity: 약관의 제3자 소프트웨어 조항. 계정이 정지된 사례가 포럼에 여럿 있으니 특히 조심하세요.
+- Claude Code: [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)
+- Codex: [Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540)
+- Antigravity: see the third-party software clause in its terms. There are several forum reports of suspended accounts, so be especially careful.
 
-## 사람이 참가하기
+## Joining as a person
 
-손님 화면 주소를 보내면 됩니다. 별명을 적고 `참가하기` 를 누르면 다음 판에 앉습니다. 판이 시작되면 자기 역할, 카드, 차례만 보입니다.
+Send people the guest page address. They enter a nickname, press `Join`, and get a seat in the next game. Once it starts they see only their own role, card and turns.
 
-- 말할 시간과 고를 시간은 주인 화면에서 정합니다. 두 번 이어 놓치면 돌아올 때까지 AI가 대신합니다.
-- AI는 누가 사람인지 모릅니다. 관객에게도 숨길지는 주인이 정합니다. 말투로 들통나는 것이 싫으면 `사람이 쓴 말을 배역 말투로 다듬기` 를 켜세요.
-- 주인 화면에는 모든 비밀이 보입니다. 주인이 참가하면 재미가 없습니다.
+- The time limits are set on the owner page. After two missed turns in a row, an AI fills in until the person returns.
+- The AI players are not told who is human. The owner decides whether spectators are. If you worry that your writing style gives you away, turn on `Polish what people write into their character's voice`.
+- The owner page shows every secret, so it is no fun for the owner to play.
 
-## 밖에 열기
+## Opening it to others
 
-처음에는 두 화면 모두 이 컴퓨터에서만 열립니다. 친구를 부르려면 **손님 화면(8901)만** 엽니다.
+At first both pages open only on your own computer. To invite friends, open **only the guest page (8901)**.
 
-- 같은 공유기 안: `config.json` 의 `public_address` 를 `0.0.0.0` 으로 바꾸고 `http://내 컴퓨터 주소:8901` 을 알려 줍니다.
-- 인터넷: Tailscale Funnel이나 Cloudflare Tunnel로 8901을 엽니다. 예) `tailscale funnel --bg --https=10000 http://127.0.0.1:8901`
+- Same network: set `public_address` in `config.json` to `0.0.0.0` and share `http://your-computer-address:8901`.
+- Internet: open 8901 with Tailscale Funnel or Cloudflare Tunnel, for example `tailscale funnel --bg --https=10000 http://127.0.0.1:8901`
 
-모르는 사람이 앉는 것이 싫으면 `참가 암호` 를 정하세요. **주인 화면(8900)은 밖에 열지 마세요.** 로그인이 없어서 들어온 사람이 누구든 설정을 바꾸고 모델을 부를 수 있습니다.
+Set a `Join code` if you do not want strangers to take seats. **Never open the owner page (8900).** It has no login, so anyone who reaches it can change settings and call your models.
 
-## 극본 쓰기
+## Writing a play
 
-`plays` 폴더에 JSON 파일을 넣으면 주인 화면에서 고를 수 있습니다. `plays/저택.json` 을 본으로 삼으세요.
+Put a JSON file in the `plays` folder and it appears on the owner page. Use `plays/invitation.en.json` as a model.
 
-| 칸 | 뜻 |
+| Field | Meaning |
 |---|---|
-| `lang` | `ko` 또는 `en`. 판 전체의 언어를 정합니다 |
-| `title`, `intro` | 제목과 모두가 아는 배경 |
-| `host` | 진행자의 성격 |
-| `truth` | 끝난 뒤 밝힐 진실 |
-| `characters` | 인물. 5명 이상 |
-| `name`, `color`, `who`, `voice` | 이름, 이름 색(`#rrggbb`), 소개, 말투 |
-| `sex` | `f` 또는 `m`. 이름을 새로 뽑을 때만 씁니다 |
-| `want`, `secret` | 원하는 것과 숨기는 것. 본인만 봅니다 |
-| `knows` | 남에 대해 아는 것. `about` 의 인물이 판에 없으면 빠집니다 |
-| `clue` | 아침에 나올 단서. 누구의 것인지 바로 알 수 없게 쓰는 편이 재미있습니다 |
-| `look` | 외모 한 줄. 그림을 만들 때만 씁니다 |
+| `lang` | `en` or `ko`. Sets the language of the whole game |
+| `title`, `intro` | Title, and the background everyone knows |
+| `host` | The host's personality. Completes the sentence "You are ..." |
+| `truth` | The truth revealed at the end |
+| `characters` | Five or more characters |
+| `name`, `color`, `who`, `voice` | Name (one word, no commas), name color (`#rrggbb`), introduction, way of speaking |
+| `sex` | `f` or `m`. Used only to pick random names |
+| `want`, `secret` | What they want and what they hide. Only that player sees these |
+| `knows` | What they know about another. Left out when the character in `about` is not in the game |
+| `clue` | A clue for one of the mornings. It is more fun if it does not point at anyone too plainly |
+| `look` | One line of appearance. Used only for making portraits |
 
-어느 인물이 인랑인지는 판마다 무작위입니다. 그래서 비밀은 인랑인지 아닌지와 상관없게 써야 합니다.
+The Werewolves are chosen at random each game, so a secret should make sense whether or not its owner is one.
 
-## 인물 그림 넣기
+To add names from another country, add a list to `names.json`. Each entry is written as `Korean spelling/English spelling`.
 
-그림은 들어 있지 않습니다. `portraits/극본 파일 이름/인물 이름.png` 로 넣으면 창문과 대사 옆에 나옵니다. 예) `portraits/저택/강태오.png`. `webp` 와 `jpg` 도 됩니다. 없는 인물은 그림자로 나오고, 이름을 새로 뽑아도 파일은 극본에 적힌 이름으로 찾습니다.
+## Adding portraits
 
-만들어서 채우려면 `config.json` 에 `art` 를 적고 `python art.py plays/저택.json` 을 실행합니다. 없는 그림만 만듭니다.
+No pictures are included. Put them in `portraits/<play file name>/<character>.png`, for example `portraits/invitation.en/Marlowe.png`, and they appear in the windows and next to each line. `webp` and `jpg` also work. Characters without a picture stay as silhouettes. When names are drawn at random, files are still found by the name written in the play.
+
+To generate them, add `art` to `config.json` and run `python art.py plays/invitation.en.json`. It only makes the missing ones.
 
 ```json
 "art": { "kind": "comfy", "base_url": "http://127.0.0.1:8188", "workflow": "my_workflow.json", "style": "ink illustration, portrait" }
-"art": { "kind": "openai", "base_url": "https://api.openai.com/v1", "model": "이미지 모델 이름", "key_env": "OPENAI_API_KEY", "style": "ink illustration, portrait" }
+"art": { "kind": "openai", "base_url": "https://api.openai.com/v1", "model": "image model name", "key_env": "OPENAI_API_KEY", "style": "ink illustration, portrait" }
 ```
 
-둘 가운데 하나만 적습니다. ComfyUI는 워크플로를 API 형식으로 내보내고, 프롬프트 자리에 `%prompt%` 를, 시드 자리에 `"%seed%"` 를 적어 두세요. 이 연결은 가짜 서버로만 시험했습니다.
+Use only one of the two. For ComfyUI, export the workflow in API format, then write `%prompt%` where the prompt goes and `"%seed%"` where the seed goes. This connection has only been tested against a fake server.
 
-## 파일
+## Files
 
-| 파일 | 하는 일 |
+| File | What it does |
 |---|---|
-| `server.py` | 서버, 방, 참가, 설정 |
-| `engine.py` | 규칙과 진행 |
-| `models.py` | 모델 부르기 |
-| `novel.py` | 끝난 판을 소설로 쓰기 |
-| `lang.py`, `names.json` | 두 언어의 글 고르기와 나라별 이름 목록 |
-| `art.py`, `portraits/` | 인물 그림 |
-| `web/` | 화면 |
-| `records/`, `stories/` | 판의 기록과 소설 |
-| `tests/` | 모델 없이 하는 시험. `python tests/test_engine.py`, `python tests/test_server.py` |
+| `server.py` | Server, lobby, joining, settings |
+| `engine.py` | Rules and flow of the game |
+| `models.py` | Calling models |
+| `novel.py` | Writing a finished game as a story |
+| `lang.py`, `names.json` | Languages and name lists |
+| `art.py`, `portraits/` | Portraits |
+| `web/` | The pages |
+| `records/`, `stories/` | Game records and stories |
+| `tests/` | Tests that need no model: `python tests/test_engine.py`, `python tests/test_server.py` |

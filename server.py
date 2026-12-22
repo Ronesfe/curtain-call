@@ -1,4 +1,4 @@
-"""커튼콜 서버. 설치할 것 없이 파이썬 3.10 이상이면 돈다. (English: README.en.md)
+"""커튼콜 서버. 설치할 것 없이 파이썬 3.10 이상이면 돈다. (English: README.md)
   python server.py          주인 화면과 손님 화면을 연다
   python server.py --demo   모델 없이 가짜 답으로 화면만 돌려 본다
   --en 을 붙이면 처음 만드는 설정과 --demo 가 영어로 시작한다
