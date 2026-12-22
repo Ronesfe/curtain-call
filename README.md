@@ -119,8 +119,22 @@ API 키는 `config.json` 에 적지 않습니다. `key_env` 에 환경 변수의
 | `want`, `secret` | 원하는 것과 숨기는 것. 본인만 봅니다 |
 | `knows` | 남에 대해 아는 것. `about` 의 인물이 판에 없으면 빠집니다 |
 | `clue` | 아침에 나올 단서. 누구의 것인지 바로 알 수 없게 쓰는 편이 재미있습니다 |
+| `look` | 외모 한 줄. 그림을 만들 때만 씁니다 |
 
 어느 인물이 인랑인지는 판마다 무작위입니다. 그래서 비밀은 인랑인지 아닌지와 상관없게 써야 합니다.
+
+## 인물 그림 넣기
+
+그림은 들어 있지 않습니다. `portraits/극본 파일 이름/인물 이름.png` 로 넣으면 창문과 대사 옆에 나옵니다. 예) `portraits/저택/강태오.png`. `webp` 와 `jpg` 도 됩니다. 없는 인물은 그림자로 나오고, 이름을 새로 뽑아도 파일은 극본에 적힌 이름으로 찾습니다.
+
+만들어서 채우려면 `config.json` 에 `art` 를 적고 `python art.py plays/저택.json` 을 실행합니다. 없는 그림만 만듭니다.
+
+```json
+"art": { "kind": "comfy", "base_url": "http://127.0.0.1:8188", "workflow": "my_workflow.json", "style": "ink illustration, portrait" }
+"art": { "kind": "openai", "base_url": "https://api.openai.com/v1", "model": "이미지 모델 이름", "key_env": "OPENAI_API_KEY", "style": "ink illustration, portrait" }
+```
+
+둘 가운데 하나만 적습니다. ComfyUI는 워크플로를 API 형식으로 내보내고, 프롬프트 자리에 `%prompt%` 를, 시드 자리에 `"%seed%"` 를 적어 두세요. 이 연결은 가짜 서버로만 시험했습니다.
 
 ## 파일
 
@@ -131,6 +145,7 @@ API 키는 `config.json` 에 적지 않습니다. `key_env` 에 환경 변수의
 | `models.py` | 모델 부르기 |
 | `novel.py` | 끝난 판을 소설로 쓰기 |
 | `lang.py`, `names.json` | 두 언어의 글 고르기와 나라별 이름 목록 |
+| `art.py`, `portraits/` | 인물 그림 |
 | `web/` | 화면 |
 | `records/`, `stories/` | 판의 기록과 소설 |
 | `tests/` | 모델 없이 하는 시험. `python tests/test_engine.py`, `python tests/test_server.py` |

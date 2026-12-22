@@ -5,7 +5,7 @@ import json, random, re, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import lang, models
+import art, lang, models
 
 HERE = Path(__file__).resolve().parent
 WOLF, SEER, KNIGHT, VILLAGER, MADMAN = ROLES = ('인랑', '점쟁이', '기사', '마을 사람', '광인')      # 기록과 설정에는 언어와 상관없이 이 이름을 쓴다
@@ -172,7 +172,7 @@ class Player:
     def __init__(self, char, role, model, person):
         self.char, self.name, self.role, self.model, self.person = char, char['name'], role, model, person      # person = {'nick', 'token'}
         self.alive, self.notes = True, []      # notes = 이 자리만 아는 것
-        self.asking, self.reply, self.missed, self.lang = None, None, 0, 'ko'
+        self.asking, self.reply, self.missed, self.lang, self.face = None, None, 0, 'ko', ''
 
     @property
     def played_by(self):
@@ -187,7 +187,7 @@ class Player:
         return {'want': c.get('want', ''), 'secret': c.get('secret', '')}
 
     def view(self):
-        return {'name': self.name, 'color': self.char.get('color'), 'who': self.char['who'], 'alive': self.alive}
+        return {'name': self.name, 'color': self.char.get('color'), 'who': self.char['who'], 'alive': self.alive, 'face': self.face}
 
     def full(self):
         return {**self.view(), 'role': self.role, 'model': self.played_by, 'person': bool(self.person), 'card': self.card()}
@@ -203,7 +203,7 @@ class Game:
         self.mods = mods
         self.players = [Player(*x) for x in cast(play, int(self.o['count']), mods, list(people), rng)]
         for p in self.players:
-            p.lang = self.lang
+            p.lang, p.face = self.lang, art.find(play.get('file', ''), p.char.get('key') or p.name)
         self.drama = bool(self.o['drama'])
         self.rules = rules([p.role for p in self.players], self.drama, self.lang)
         self.public, self.events = [], []       # public = 모두가 아는 기록, events = 화면에 보낼 것(비밀 포함)

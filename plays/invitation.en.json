@@ -9,6 +9,7 @@
     {
       "name": "Marlowe", "sex": "m", "color": "#7fb0ff",
       "who": "a 34-year-old former detective",
+      "look": "34 year old man, former detective, stubble, tired sharp eyes, worn trench coat",
       "voice": "Says little and worries at every contradiction. Short, blunt sentences.",
       "want": "To leave this mansion without the ten-year-old case ever being reopened.",
       "secret": "As a rookie you were given this case, took money, and closed it as a voluntary disappearance.",
@@ -18,6 +19,7 @@
     {
       "name": "Vesper", "sex": "f", "color": "#6fe0c0",
       "who": "a 29-year-old counselor",
+      "look": "29 year old woman, counselor, calm smile, neat bob hair, soft cardigan",
       "voice": "Gentle and polite, always probing at what others feel.",
       "want": "To find out whether the records you leaked are still in this house before anyone brings them up.",
       "secret": "When you ran errands at a counseling office, you sold the old man's session records to his family.",
@@ -27,6 +29,7 @@
     {
       "name": "Dorian", "sex": "m", "color": "#ffac4d",
       "who": "a 31-year-old gambler",
+      "look": "31 year old man, gambler, sly grin, loosened tie, playing card in hand",
       "voice": "Sly and playful, enjoys rocking the table. Casual talk.",
       "want": "To find the IOU you gave the old man and destroy it.",
       "secret": "You owed the old man a fortune, and on the night he vanished you broke into the mansion to steal the IOU.",
@@ -36,6 +39,7 @@
     {
       "name": "Juno", "sex": "f", "color": "#d29bff",
       "who": "a 26-year-old math tutor",
+      "look": "26 year old woman, math tutor, round glasses, ponytail, buttoned blouse",
       "voice": "Argues from odds and voting patterns. Crisp and exact.",
       "want": "To learn what happened to the old man, whatever it takes. Sometimes that matters more than surviving.",
       "secret": "You are the granddaughter the old man kept hidden. You have been looking for him for ten years.",
@@ -45,6 +49,7 @@
     {
       "name": "Bruno", "sex": "m", "color": "#a5dc55",
       "who": "a 42-year-old diner owner",
+      "look": "42 year old man, diner owner, stocky build, rolled up sleeves, apron",
       "voice": "Warm-hearted and quick-tempered. Rough, homely talk.",
       "want": "To find a moment to tell someone what you pretended not to notice that night. But you cannot bear to be called a coward.",
       "secret": "You were the cook here. You heard an argument that night and pretended you had not.",
@@ -54,6 +59,7 @@
     {
       "name": "Scarlet", "sex": "f", "color": "#ff8dc0",
       "who": "a 28-year-old stage actor",
+      "look": "28 year old woman, stage actor, wavy long hair, dramatic expression, dark red coat",
       "voice": "Theatrical, wears every feeling openly, and takes over the room.",
       "want": "To keep anyone from realizing that the voice on that phone call was yours.",
       "secret": "You were paid to phone people as the old man's secretary and lie that he had left on a long journey.",
@@ -63,6 +69,7 @@
     {
       "name": "Wren", "sex": "f", "color": "#e6e9f5",
       "who": "a 25-year-old aspiring mystery novelist",
+      "look": "25 year old woman, aspiring novelist, messy short hair, bright eyes, notebook and pen",
       "voice": "Quick, cheerful, and full of wild theories.",
       "want": "To pull out as many secrets as you can, enough to turn tonight into a novel.",
       "secret": "You wrote the text of the invitations for hire. You never learned who hired you. You wanted the money and the story.",
@@ -72,6 +79,7 @@
     {
       "name": "Silas", "sex": "m", "color": "#c99b78",
       "who": "a 53-year-old retired ship's captain",
+      "look": "53 year old man, retired ship captain, grey beard, weathered face, navy pea coat",
       "voice": "Slow and weighty, compares everything to the sea. Old-fashioned manners.",
       "want": "To keep your promise to the old man and never admit that you sailed that night.",
       "secret": "That night you secretly took the old man aboard and carried him to an island. You have heard nothing of him since.",
@@ -81,6 +89,7 @@
     {
       "name": "Edmund", "sex": "m", "color": "#ffe778",
       "who": "a 38-year-old lawyer",
+      "look": "38 year old man, lawyer, slicked back hair, cold composed look, three piece suit",
       "voice": "Calm and formal, sums up the argument and turns the other side's words around.",
       "want": "To make sure nobody finds the original of the will you altered.",
       "secret": "At the family's request you altered the will, and you also arranged for the disappearance to be quietly buried.",

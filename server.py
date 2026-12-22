@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-import lang, models, novel
+import art, lang, models, novel
 from engine import ENGLISH, NAMES, OPTIONS, ROLES, Game
 from lang import t
 
@@ -67,7 +67,7 @@ class Room:
     def play(cls):
         name = Path(cls.conf.get('play') or '저택.json').name
         try:
-            return json.loads((HERE / 'plays' / name).read_text(encoding='utf-8'))
+            return {**json.loads((HERE / 'plays' / name).read_text(encoding='utf-8')), 'file': Path(name).stem}
         except (OSError, ValueError) as e:
             raise Bad(t(f'극본 {name} 을 읽지 못했습니다: {e}', f'Could not read the play {name}: {e}'))
 
@@ -154,10 +154,10 @@ class Web(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send(self, body, kind='application/json', code=200):
+    def send(self, body, kind='application/json', code=200, keep='no-store'):
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
-        for k, v in (('Content-Type', kind + '; charset=utf-8'), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY')):
+        for k, v in (('Content-Type', kind if kind.startswith('image/') else kind + '; charset=utf-8'), ('Content-Length', str(len(body))), ('Cache-Control', keep), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY')):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
@@ -188,6 +188,9 @@ class Web(BaseHTTPRequestHandler):
             return self.send((HERE / 'web' / self.page).read_bytes(), 'text/html')
         if u.path in FILES:
             return self.send((HERE / 'web' / u.path[1:]).read_bytes(), FILES[u.path])
+        if u.path.startswith('/portraits/'):
+            got = art.read(unquote(u.path[11:]).replace('\0', ''))
+            return self.send(*got, keep='max-age=3600') if got else self.send({'error': str(self.nowhere())}, code=400)
         self.handle_with(lambda: self.get(u.path, {k: v[0] for k, v in parse_qs(u.query).items()}))
 
     def do_POST(self):

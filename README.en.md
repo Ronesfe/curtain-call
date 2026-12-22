@@ -103,10 +103,24 @@ Put a JSON file in the `plays` folder and it appears on the owner page. Use `pla
 | `want`, `secret` | What they want and what they hide. Only that player sees these |
 | `knows` | What they know about another. Left out when the character in `about` is not in the game |
 | `clue` | A clue for one of the mornings. It is more fun if it does not point at anyone too plainly |
+| `look` | One line of appearance. Used only for making portraits |
 
 The Werewolves are chosen at random each game, so a secret should make sense whether or not its owner is one.
 
 To add names from another country, add a list to `names.json`. Each entry is written as `Korean spelling/English spelling`.
+
+## Adding portraits
+
+No pictures are included. Put them in `portraits/<play file name>/<character>.png`, for example `portraits/invitation.en/Marlowe.png`, and they appear in the windows and next to each line. `webp` and `jpg` also work. Characters without a picture stay as silhouettes. When names are drawn at random, files are still found by the name written in the play.
+
+To generate them, add `art` to `config.json` and run `python art.py plays/invitation.en.json`. It only makes the missing ones.
+
+```json
+"art": { "kind": "comfy", "base_url": "http://127.0.0.1:8188", "workflow": "my_workflow.json", "style": "ink illustration, portrait" }
+"art": { "kind": "openai", "base_url": "https://api.openai.com/v1", "model": "image model name", "key_env": "OPENAI_API_KEY", "style": "ink illustration, portrait" }
+```
+
+Use only one of the two. For ComfyUI, export the workflow in API format, then write `%prompt%` where the prompt goes and `"%seed%"` where the seed goes. This connection has only been tested against a fake server.
 
 ## Files
 
@@ -117,6 +131,7 @@ To add names from another country, add a list to `names.json`. Each entry is wri
 | `models.py` | Calling models |
 | `novel.py` | Writing a finished game as a story |
 | `lang.py`, `names.json` | Languages and name lists |
+| `art.py`, `portraits/` | Portraits |
 | `web/` | The pages |
 | `records/`, `stories/` | Game records and stories |
 | `tests/` | Tests that need no model: `python tests/test_engine.py`, `python tests/test_server.py` |

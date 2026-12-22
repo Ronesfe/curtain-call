@@ -24,6 +24,8 @@ function setLang(to) {
 let by = {}
 const setPeople = (players) => { by = Object.fromEntries(players.map(p => [p.name, p])) }
 const color = (n) => /^#[0-9a-f]{6}$/i.test(by[n]?.color) ? by[n].color : 'inherit'
+const faceUrl = (n) => by[n]?.face ? 'portraits/' + by[n].face.split('/').map(encodeURIComponent).join('/') : ''
+const face = (n) => faceUrl(n) ? `<img class="face" src="${esc(faceUrl(n))}" alt="">` : ''      // 그림이 없으면 자리도 없다
 const nm = (n, t = 'b') => `<${t} style="color:${color(n)}">${esc(n)}</${t}>`
 const tag = (n) => (by[n]?.role ? `<span class="tag"><i>${esc(roleName(by[n].role))}, </i>${esc(by[n].model)}</span>` : by[n]?.person ? `<span class="who">${L('사람', 'human')}</span>` : '')
 const inner = (e) => e.thought ? `<p class="in">${esc(e.thought)}</p>` : ''
@@ -42,7 +44,7 @@ const draw = {
   clue: e => `<p class="clue"><b>${L(`${e.day}일째 단서`, `Clue of day ${e.day}`)}</b>${esc(e.text.slice(e.text.indexOf(': ') + 2))}</p>`,
   fact: e => `<p class="fact">${esc(e.text)}</p>`,
   votes: e => votes(e.text),
-  speech: e => `<div class="talk${e.final ? ' final' : ''}">${nm(e.who)}${e.last ? `<span class="who">${L('유언', 'last words')}</span>` : ''}${tag(e.who)}<p>${esc(e.text)}</p>${inner(e)}</div>`,
+  speech: e => `<div class="talk${e.final ? ' final' : ''}">${face(e.who)}${nm(e.who)}${e.last ? `<span class="who">${L('유언', 'last words')}</span>` : ''}${tag(e.who)}<p>${esc(e.text)}</p>${inner(e)}</div>`,
   secret: e => `<div class="night">${nm(e.who)}<span class="who">${esc(L(`${e.role}의 밤`, `${roleName(e.role)}, at night`))}</span>${e.role === '인랑' ? `<span class="who">${L('노린 사람', 'target')}: ${nm(e.target, 'span')}</span>` : ''}<p style="margin:2px 0 0">${esc(e.text)}</p>${inner(e)}</div>`,
   vote_secret: e => {
     if (!e.thought) return ''

@@ -99,13 +99,13 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
 
   const windows = (players) => {
     const gap = players.length > 1 ? 672 / (players.length - 1) : 0, w = Math.min(68, gap * .66), h = w / 2
-    const wide = Math.max(...players.map(p => [...p.name].reduce((n, c) => n + (c > '\u2e80' ? 1 : .6), 0)))      // 긴 이름은 두 줄로 엇갈려 적는다
+    const len = (n) => [...n].reduce((k, c) => k + (c > '\u2e80' ? 1 : .6), 0), wide = Math.max(...players.map(p => len(p.name)))      // 긴 이름은 두 줄로 엇갈려 적는다
     const zigzag = wide * 24 > gap, size = Math.min(24, gap * (zigzag ? 1.9 : 1) / wide)
     $('windows').innerHTML = players.map((p, i) => {
-      const x = 44 + i * gap, off = !p.alive
+      const x = 44 + i * gap, off = !p.alive, half = len(p.name) * size / 2, at = Math.min(758 - half, Math.max(2 + half, x))      // 끝에 선 사람의 이름이 잘리지 않게
       return `<path d="M${x - h} 280V${196 + h}a${h} ${h} 0 0 1 ${w} 0V280Z" fill="${off ? '#2a1d20' : '#e9b04f'}"/>`
-        + (off ? '' : `<circle cx="${x}" cy="234" r="${w * .2}" fill="#1a1012"/><path d="M${x - w * .36} 280q2-32 ${w * .36}-32t${w * .36} 32Z" fill="#1a1012"/>`)
-        + `<text x="${x}" y="${zigzag ? 301 + i % 2 * 23 : 313}" style="font-size:${size}px;fill:${color(p.name)}${off ? ';opacity:.5;text-decoration:line-through' : ''}">${esc(p.name)}</text>`
+        + (off ? '' : faceUrl(p.name) ? `<clipPath id="w${i}"><path d="M${x - h} 280V${196 + h}a${h} ${h} 0 0 1 ${w} 0V280Z"/></clipPath><image href="${esc(faceUrl(p.name))}" x="${x - h}" y="196" width="${w}" height="84" preserveAspectRatio="xMidYMin slice" clip-path="url(#w${i})"/>` : `<circle cx="${x}" cy="234" r="${w * .2}" fill="#1a1012"/><path d="M${x - w * .36} 280q2-32 ${w * .36}-32t${w * .36} 32Z" fill="#1a1012"/>`)
+        + `<text x="${at}" y="${zigzag ? 301 + i % 2 * 23 : 313}" style="font-size:${size}px;fill:${color(p.name)}${off ? ';opacity:.5;text-decoration:line-through' : ''}">${esc(p.name)}</text>`
     }).join('')
   }
   const lobby = (l) => {
@@ -169,7 +169,7 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
       $('air').hidden = s.done
       $('now').textContent = s.open ? '' : s.status
       $('think').hidden = $('role').hidden = $('cast').hidden = !s.open
-      if (s.open && fresh) $('list').innerHTML = s.players.map(p => `<li>${nm(p.name)}<span>${esc(p.model)}</span><span class="${roleClass(p.role)}">${esc(roleName(p.role))}</span><small>${esc(p.who)}${s.drama ? `. ${esc(p.card.secret)}` : ''}</small></li>`).join('')
+      if (s.open && fresh) $('list').innerHTML = s.players.map(p => `<li>${nm(p.name)}<span>${esc(p.model)}</span><span class="${roleClass(p.role)}">${esc(roleName(p.role))}</span><small>${face(p.name)}${esc(p.who)}${s.drama ? `. ${esc(p.card.secret)}` : ''}</small></li>`).join('')
       if (s.since === seen && s.events.length) {
         $('log').insertAdjacentHTML('beforeend', s.events.map(html).join(''))
         seen += s.events.length

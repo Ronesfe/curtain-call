@@ -9,6 +9,7 @@
     {
       "name": "강태오", "sex": "m", "color": "#7fb0ff",
       "who": "서른넷 전직 형사",
+      "look": "34 year old man, former detective, stubble, tired sharp eyes, worn trench coat",
       "voice": "말수가 적고 모순을 집요하게 파고든다. 반말 섞인 짧은 말투.",
       "want": "십 년 전 수사가 다시 열리지 않게 하고 이 저택을 나가는 것.",
       "secret": "신참 형사 때 이 사건을 맡았고, 돈을 받고 가출로 닫았다.",
@@ -18,6 +19,7 @@
     {
       "name": "윤서하", "sex": "f", "color": "#6fe0c0",
       "who": "스물아홉 심리상담사",
+      "look": "29 year old woman, counselor, calm smile, neat bob hair, soft cardigan",
       "voice": "부드러운 존댓말로 남의 속을 떠본다.",
       "want": "빼돌린 기록 이야기가 나오기 전에 그 기록이 아직 이 저택에 있는지 알아내는 것.",
       "secret": "상담소에서 심부름하던 시절 노인의 상담 기록을 가족에게 팔았다.",
@@ -27,6 +29,7 @@
     {
       "name": "백도현", "sex": "m", "color": "#ffac4d",
       "who": "서른하나 도박사",
+      "look": "31 year old man, gambler, sly grin, loosened tie, playing card in hand",
       "voice": "능글맞고 판을 흔드는 것을 즐긴다. 가벼운 반말.",
       "want": "노인에게 진 빚의 차용증을 찾아 없애는 것.",
       "secret": "노인에게 큰 빚이 있었고, 사라진 그날 밤 차용증을 훔치러 저택에 들어왔다.",
@@ -36,6 +39,7 @@
     {
       "name": "한유리", "sex": "f", "color": "#d29bff",
       "who": "스물여섯 수학 강사",
+      "look": "26 year old woman, math tutor, round glasses, ponytail, buttoned blouse",
       "voice": "확률과 표의 움직임으로 따진다. 딱 부러지는 존댓말.",
       "want": "노인에게 무슨 일이 있었는지 끝까지 알아내는 것. 살아남는 것보다 중요할 때도 있다.",
       "secret": "노인이 숨겨 둔 손녀다. 십 년 동안 할아버지를 찾았다.",
@@ -45,6 +49,7 @@
     {
       "name": "오민재", "sex": "m", "color": "#a5dc55",
       "who": "마흔둘 식당 주인",
+      "look": "42 year old man, diner owner, stocky build, rolled up sleeves, apron",
       "voice": "정이 많고 욱한다. 투박한 말투에 사투리가 조금 섞인다.",
       "want": "그날 밤 못 본 척한 일을 누구에게든 털어놓을 자리를 찾는 것. 하지만 비겁했다는 말은 듣기 싫다.",
       "secret": "그때 이 저택의 요리사였다. 그날 밤 다투는 소리를 듣고도 모른 척했다.",
@@ -54,6 +59,7 @@
     {
       "name": "차은비", "sex": "f", "color": "#ff8dc0",
       "who": "스물여덟 연극배우",
+      "look": "28 year old woman, stage actor, wavy long hair, dramatic expression, dark red coat",
       "voice": "과장된 말투로 감정을 드러내며 분위기를 휘어잡는다.",
       "want": "자기 목소리가 그 전화의 목소리라는 것을 들키지 않는 것.",
       "secret": "돈을 받고 노인의 비서인 척 전화를 걸어 '오래 여행을 떠나셨다'고 거짓말했다.",
@@ -63,6 +69,7 @@
     {
       "name": "정하늘", "sex": "f", "color": "#e6e9f5",
       "who": "스물다섯 추리소설 작가 지망생",
+      "look": "25 year old woman, aspiring novelist, messy short hair, bright eyes, notebook and pen",
       "voice": "눈치가 빠르고 엉뚱한 가설을 던진다. 발랄한 존댓말.",
       "want": "이 밤을 소설로 써낼 만큼 모두의 비밀을 하나라도 더 끌어내는 것.",
       "secret": "초대장의 글을 대신 써 준 사람이다. 누가 시켰는지는 모르고, 돈과 이야깃거리가 탐나 받아들였다.",
@@ -72,6 +79,7 @@
     {
       "name": "최무진", "sex": "m", "color": "#c99b78",
       "who": "쉰셋 은퇴한 선장",
+      "look": "53 year old man, retired ship captain, grey beard, weathered face, navy pea coat",
       "voice": "느긋하고 묵직하게 말하며 뱃일에 빗댄다. 옛날식 하오체.",
       "want": "노인과 한 약속을 지켜, 그날 밤 배를 띄웠다는 말을 끝까지 하지 않는 것.",
       "secret": "그날 밤 노인을 몰래 배에 태워 섬으로 데려다주었다. 그 뒤로는 소식을 모른다.",
@@ -81,6 +89,7 @@
     {
       "name": "서지훈", "sex": "m", "color": "#ffe778",
       "who": "서른여덟 변호사",
+      "look": "38 year old man, lawyer, slicked back hair, cold composed look, three piece suit",
       "voice": "차분하게 논점을 정리하고 상대 말을 되받아친다. 격식 있는 존댓말.",
       "want": "고친 유언장의 원본을 아무도 찾지 못하게 하는 것.",
       "secret": "노인 가족의 부탁으로 유언장을 고쳤고, 사라진 일을 조용히 덮는 일까지 맡았다.",

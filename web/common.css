@@ -14,7 +14,8 @@ textarea { resize:vertical; display:block; }
 .err { color:#ff9d8a; font-weight:700; margin:8px 0 0; }
 .err:empty { display:none; }
 .log h2 { font-size:30px; color:var(--bone); margin:56px 0 20px; }
-.talk { margin:0 0 24px; overflow-wrap:anywhere; }
+.talk { display:flow-root; margin:0 0 24px; overflow-wrap:anywhere; }
+.face { float:left; width:72px; height:72px; margin:4px 14px 6px 0; border-radius:4px; object-fit:cover; object-position:top; }
 .talk b { font-size:17px; }
 .talk p { margin:2px 0 0; }
 .tag { display:none; margin-left:8px; font-size:13px; color:var(--dim); }
