@@ -359,7 +359,8 @@ class Game:
         if not m:
             return '', '', None
         system, user = self.prompt(p, task, choices, speak)
-        got, fix, stray, find = {}, '', STRAY[self.lang], lambda g: next((x for x in choices or [] if x.name in g.get('대상', '')), None)
+        purge = lambda s: p.played_by.join(STRAY[self.lang].sub('', x) for x in s.split(p.played_by))      # 커튼콜에서 말할 모델 이름은 다른 글자여도 남긴다
+        got, fix, find = {}, '', lambda g: next((x for x in choices or [] if x.name in g.get('대상', '')), None)
         for _ in range(2):
             try:
                 got = read_answer(self.ask_model(m, system, user + fix))
@@ -368,11 +369,11 @@ class Game:
                 break
             finally:
                 self.check()
-            if (not choices or find(got)) and (not speak or got.get('말')) and not stray.search(got.get('말', '') + got.get('속마음', '')):
+            if (not choices or find(got)) and (not speak or got.get('말')) and all(purge(got.get(k, '')) == got.get(k, '') for k in ('속마음', '말')):
                 break
             fix = self.t('\n\n[주의] 앞의 답은 형식이 틀렸다. JSON 하나만, 대상은 고를 수 있는 사람 가운데 한 명의 이름만 적어라. 한자나 중국어를 섞지 말고 한국어로만 써라.',
                          '\n\n[Note] Your last answer was in the wrong form. Give one JSON object only, with the target being the name of one person you may choose. Write in English only.')
-        thought, said = (stray.sub('', got.get(k, '')).strip() for k in ('속마음', '말'))
+        thought, said = (purge(got.get(k, '')).strip() for k in ('속마음', '말'))
         return thought, said[:900], find(got)
 
     # --- 진행자

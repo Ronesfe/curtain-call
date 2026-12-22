@@ -24,6 +24,7 @@ textarea { resize:vertical; display:block; }
 .who { color:var(--dim); font-size:14px; margin-left:8px; }
 .in { display:none; margin-top:6px !important; padding:8px 14px; background:var(--deep); color:var(--dim); font-size:15px; border-radius:4px; }
 .in::before { content:"속마음"; display:block; color:var(--red); font-size:13px; font-weight:700; }
+.in:lang(en)::before { content:"Private thought"; }
 .host { font-family:var(--serif); font-size:18px; line-height:1.8; color:var(--bone); margin:0 0 28px; white-space:pre-line; }
 .fact { font-weight:700; margin:0 0 26px; }
 .clue { margin:0 0 28px; padding:16px 18px; background:var(--bone); color:#2b1a12; font-family:var(--serif); font-size:17px; border-radius:2px; }

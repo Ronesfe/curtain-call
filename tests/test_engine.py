@@ -121,6 +121,14 @@ def names():
     assert re.findall(r"(\S+): '(\S+)'", re.search(r'ROLE_EN = \{(.+?)\}', (ROOT / 'web' / 'common.js').read_text(encoding='utf-8'))[1].replace("'마을 사람'", '마을_사람')) == [(k.replace(' ', '_'), v) for k, v in engine.ENGLISH.items()], '화면의 역할 이름이 다름'
 
 
+def stray():
+    """섞인 글자는 지우되 자기 모델 이름은 남기는지."""
+    mods = [{'name': '한글 모델', 'kind': 'mock'}]
+    for said, want in (('I was played by 한글 모델!', 'I was played by 한글 모델!'), ('Hello 여러분, 한글 모델 here', 'Hello , 한글 모델 here')):
+        g = Game(ENGLISH, {'count': 5}, mods, ask=lambda *_: json.dumps({'thought': 'x', 'say': said}))
+        assert g.ask(g.players[0], 'speak')[1] == want
+
+
 def fixed():
     """모델에 정해 둔 인물과 역할이 지켜지는지, 모자라면 알려 주는지."""
     mods = [{**MODS[0], 'character': '최무진', 'role': WOLF, 'max_seats': 1}, *MODS[1:]]
@@ -171,7 +179,7 @@ def person():
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    names(), fixed(), person()
+    names(), stray(), fixed(), person()
     n, first = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((1, 300), (2, 0)))
     won = [one(s) for s in range(first, first + n)]
     print(f'{n}판 모두 통과 | 마을 {won.count("마을")} 인랑 {won.count("인랑")}')

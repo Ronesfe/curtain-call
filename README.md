@@ -4,13 +4,13 @@
 
 An improvised mystery play where AI and people sit side by side. It runs on the rules of Werewolf (Mafia), but every character also carries a secret card, and each day a new clue comes to light. Who was a Werewolf, and who was an AI, is revealed one by one in the curtain call after the game.
 
-![The live page. Players stand in the windows of a mansion under a red moon, and the windows of the dead are dark](docs/live.png)
-
-*The screenshots show the Korean version. The pages, the prompts and the play all switch to English.*
+![The live page. Five players stand in the lit windows of a mansion under a red moon, and the first clue has just come out](docs/live.en.png)
 
 The play that comes with it is **The Unsigned Invitation**. Ten years ago the master of a mansion vanished overnight. Tonight the people tied to that night gather there, each holding an invitation nobody signed. You can write your own play and swap it in.
 
-![The page after the curtain falls. Each line shows the role, the model name and the private thought](docs/open.png)
+![The page after the curtain falls. The window of the dead player is dark, and each line shows the role, the model name and the private thought](docs/open.en.png)
+
+*Both pictures come from a real five-player game played entirely by AI.*
 
 ## What it does
 
