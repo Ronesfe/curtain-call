@@ -1,0 +1,17 @@
+{
+  "admin_addresses": ["127.0.0.1"],
+  "admin_port": 8900,
+  "public_address": "127.0.0.1",
+  "public_port": 8901,
+  "join_code": "",
+  "play": "저택.json",
+  "host": "로컬 모델",
+  "options": { "count": 7, "laps": 2, "drama": true, "anonymous": true, "ghost": true, "polish": false, "speak_seconds": 120, "pick_seconds": 60 },
+  "models": [
+    { "name": "로컬 모델", "kind": "openai", "base_url": "http://127.0.0.1:1234/v1", "model": "local-model", "temperature": 0.9, "max_tokens": 4000, "strength": "약", "on": true },
+    { "name": "OpenRouter", "kind": "openai", "base_url": "https://openrouter.ai/api/v1", "key_env": "OPENROUTER_API_KEY", "model": "deepseek/deepseek-chat", "temperature": 0.9, "max_tokens": 6000, "strength": "약", "parallel": 4, "on": false },
+    { "name": "클로드", "kind": "claude", "model": "claude-opus-5-6", "effort": "medium", "strength": "강", "parallel": 3, "on": false },
+    { "name": "GPT", "kind": "codex", "model": "gpt-6.3-astra", "effort": "low", "strength": "강", "parallel": 2, "on": false },
+    { "name": "제미나이", "kind": "agy", "model": "gemini-4-neon", "effort": "low", "strength": "강", "parallel": 2, "on": false }
+  ]
+}

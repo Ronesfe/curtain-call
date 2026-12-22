@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커튼콜 주인 화면</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:100vh; }
+#left { background:var(--deep); padding:24px 24px 60px; height:100vh; overflow:auto; position:sticky; top:0; }
+#right { padding:0 24px 60px; }
+h1 { font-size:34px; } #left h2 { font-size:24px; color:var(--bone); margin:36px 0 12px; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; align-items:end; }
+label { display:block; font-size:14px; color:var(--dim); } label.check { display:flex; gap:10px; align-items:center; color:var(--ink); font-size:16px; min-height:44px; }
+input:not([type=checkbox]), select, textarea { background:var(--bg); font-size:16px; }
+details { border-bottom:1px solid var(--line); padding:10px 0; }
+summary { display:flex; align-items:center; gap:12px; cursor:pointer; min-height:44px; } summary b { flex:1; } summary small { color:var(--dim); }
+details .grid { padding:10px 0 6px; } .wide { grid-column:1 / -1; }
+.bad { color:#ff9d8a !important; }
+#status { position:sticky; top:0; background:var(--red); color:var(--deep); font-weight:700; margin:0 -24px; padding:10px 24px; min-height:52px; z-index:2; display:flex; flex-wrap:wrap; gap:8px; align-items:center; } #status span { flex:1; }
+#status button { min-height:36px; border-color:var(--deep); color:var(--deep); } #status button[aria-pressed=true] { background:var(--deep); color:var(--ink); }
+#seats { margin:20px 0 28px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:4px 20px; font-size:15px; } #seats .off { opacity:.5; text-decoration:line-through; }
+#story { white-space:pre-wrap; font-family:var(--serif); line-height:1.9; }
+@media (max-width:900px) { body { display:block; } #left { height:auto; position:static; } }
+</style>
+</head>
+<body>
+<section id="left">
+  <h1>커튼콜</h1>
+  <p class="err" id="err" role="alert"></p>
+  <h2>판 열기</h2>
+  <div class="row"><button class="go" id="start">바로 시작</button><button id="reserve">몇 분 뒤 시작</button><input id="after" type="number" min="1" max="1440" value="5" style="width:90px" aria-label="몇 분 뒤"><button id="cancel" hidden>예약 취소</button></div>
+  <p id="lobby"></p>
+  <h2>이번 판 설정</h2>
+  <div class="grid">
+    <label>극본<select id="play"></select></label>
+    <label>인원<input id="count" type="number" min="5"></label>
+    <label>하루 토론 바퀴<input id="laps" type="number" min="1" max="5"></label>
+    <label>말할 시간(초)<input id="speak_seconds" type="number"></label>
+    <label>고를 시간(초)<input id="pick_seconds" type="number"></label>
+    <label>진행자 모델<select id="host"></select></label>
+    <label>참가 암호<input id="join_code" autocomplete="off"></label>
+  </div>
+  <label class="check"><input type="checkbox" id="drama">비밀 카드와 단서가 있는 추리극으로 하기</label>
+  <label class="check"><input type="checkbox" id="anonymous">누가 사람인지 커튼콜까지 숨기기</label>
+  <label class="check"><input type="checkbox" id="ghost">죽은 사람에게 모든 정체와 속마음 보여 주기</label>
+  <label class="check"><input type="checkbox" id="polish">사람이 쓴 말을 배역 말투로 다듬기</label>
+  <h2>AI 모델</h2>
+  <div id="models"></div>
+  <p class="row"><button class="go" id="save">설정 저장</button><span id="saved" role="status"></span></p>
+</section>
+<section id="right">
+  <div id="status"><span id="now" role="status">준비 중</span><button id="think" aria-pressed="true">속마음</button><button id="role" aria-pressed="true">정체와 밤</button><button id="pause">잠시 멈춤</button><button id="stop">판 그만두기</button><button id="tale">소설로 쓰기</button></div>
+  <div id="seats"></div>
+  <article id="story" hidden></article>
+  <div id="log" class="log"></div>
+</section>
+<script src="common.js"></script>
+<script>
+{
+  let C, game = '', seen = 0, busy = false, dirty = false, shown = '', stopping = 0
+  const fail = (e) => { $('err').textContent = e?.message ?? '' ; if (e) $('left').scrollTo({ top: 0 }) }
+  const act = (path, body) => send(path, body).then(() => { fail(); tick() }, fail)
+  const NUM = ['count', 'laps', 'speak_seconds', 'pick_seconds'], ON = ['drama', 'anonymous', 'ghost', 'polish']
+  const opt = (list, now, none) => (none === undefined ? '' : `<option value="">${none}</option>`) + list.map(x => `<option${x === now ? ' selected' : ''}>${esc(x)}</option>`).join('')
+  const F = [      // 모델마다 따로 바꾸는 칸
+    ['effort', '생각 강도', 'text'], ['temperature', '온도', 'number'], ['max_tokens', '답 길이 한도', 'number'], ['max_seats', '최대 자리', 'number'],
+    ['strength', '세기', ['강', '약']], ['character', '맡을 인물', 'characters'], ['role', '맡을 역할', 'roles'],
+  ]
+  async function load() {
+    C = await (await fetch('config')).json()
+    if (C.error) return fail(Error(C.error))
+    for (const k of NUM) $(k).value = C.options[k]
+    for (const k of ON) $(k).checked = C.options[k]
+    $('count').max = C.characters.length
+    $('play').innerHTML = opt(C.plays, C.play)
+    $('host').innerHTML = opt(C.models.map(m => m.name), C.host, '진행자 없이')
+    $('join_code').value = C.join_code
+    const open = new Set([...document.querySelectorAll('#models details[open]')].map(d => d.dataset.name))
+    $('models').innerHTML = C.models.map((m, i) => `<details data-i="${i}" data-name="${esc(m.name)}"${open.has(m.name) ? ' open' : ''}><summary><input type="checkbox" data-k="on"${m.on ? ' checked' : ''} aria-label="${esc(m.name)} 켜기"><b>${esc(m.name)}</b><small class="${m.problem ? 'bad' : ''}">${esc(m.problem || m.model || m.kind)}</small></summary><div class="grid">`
+      + F.map(([k, label, kind]) => `<label>${label}${Array.isArray(kind) || C[kind] ? `<select data-k="${k}">${opt(C[kind] ?? kind, m[k], '정하지 않음')}</select>` : `<input data-k="${k}" type="${kind}" step="any" value="${esc(m[k])}">`}</label>`).join('')
+      + `<label class="wide">추가 지시<textarea data-k="extra" rows="2">${esc(m.extra)}</textarea></label><button type="button" data-check>불러 보기</button><span class="wide" role="status"></span></div></details>`).join('')
+    dirty = false
+  }
+  async function save() {
+    const models = [...document.querySelectorAll('#models details')].map(d => ({ name: C.models[d.dataset.i].name, ...Object.fromEntries([...d.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.type === 'checkbox' ? x.checked : x.value.trim()])) }))
+    await send('config', { options: { ...Object.fromEntries(NUM.map(k => [k, +$(k).value])), ...Object.fromEntries(ON.map(k => [k, $(k).checked])) }, play: $('play').value, host: $('host').value, join_code: $('join_code').value.trim(), models })
+    await load()
+    $('saved').textContent = '저장했습니다'
+  }
+  const begin = async (after) => { try { if (dirty) await save(); await send('start', { after }); fail(); tick() } catch (e) { fail(e) } }
+
+  async function tick() {
+    if (busy) return
+    busy = true
+    try {
+      const s = await (await fetch(`state?game=${game}&since=${seen}`)).json(), on = s.game && !s.done
+      $('start').disabled = $('reserve').disabled = on
+      $('cancel').hidden = s.left === null
+      $('lobby').innerHTML = `${s.left === null ? '' : `<b>${Math.floor(s.left / 60)}분 ${s.left % 60}초 뒤 시작합니다.</b><br>`}손님 화면 포트 ${C?.public_port ?? ''}. 참가한 사람: ${s.lobby.length ? s.lobby.map(n => `<button data-kick="${esc(n)}">${esc(n)} 내보내기</button>`).join(' ') : '없음'}`
+      $('pause').hidden = $('stop').hidden = !on
+      $('pause').textContent = s.paused ? '이어 하기' : '잠시 멈춤'
+      $('tale').hidden = !(s.done && s.won) || s.story.startsWith('쓰는 중')
+      $('now').textContent = [s.game ? s.status : '아직 연 판이 없습니다', s.story && !s.story.endsWith('.md') ? `소설 ${s.story}` : ''].filter(Boolean).join(' / ')
+      if (s.story.endsWith('.md') && s.story !== shown) { shown = s.story; $('story').textContent = (await (await fetch('story/' + encodeURIComponent(s.story))).json()).text; $('story').hidden = false }
+      if (!s.game) return
+      if (s.game !== game) { game = s.game; seen = 0; $('log').replaceChildren(); $('story').hidden = true }
+      setPeople(s.players)
+      $('seats').innerHTML = s.players.map(p => `<div class="${p.alive ? '' : 'off'}">${nm(p.name)} <span class="${roleClass(p.role)}">${esc(p.role)}</span> <small>${esc(p.model)}</small></div>`).join('')
+      if (s.since === seen && s.events.length) {
+        const atEnd = innerHeight + scrollY > document.body.scrollHeight - 260
+        $('log').insertAdjacentHTML('beforeend', s.events.map(html).join(''))
+        seen += s.events.length
+        if (atEnd) scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+      }
+    } catch { $('now').textContent = '서버에 닿지 않습니다' }
+    finally { busy = false }
+  }
+
+  $('left').oninput = (e) => { if (e.target.id !== 'after') { dirty = true; $('saved').textContent = '저장하지 않은 변경이 있습니다' } }
+  $('save').onclick = () => save().then(() => fail(), fail)
+  $('start').onclick = () => begin(0)
+  $('reserve').onclick = () => begin(Math.max(1, +$('after').value || 1) * 60)
+  $('cancel').onclick = () => act('cancel')
+  $('pause').onclick = () => act('pause')
+  $('stop').onclick = () => {      // 잘못 누르지 않게 두 번 눌러야 멈춘다
+    if (Date.now() - stopping < 4000) { stopping = 0; $('stop').textContent = '판 그만두기'; return act('stop') }
+    stopping = Date.now(); $('stop').textContent = '한 번 더 누르면 끝납니다'; setTimeout(() => { $('stop').textContent = '판 그만두기' }, 4000)
+  }
+  $('tale').onclick = () => act('story')
+  $('lobby').onclick = (e) => { const n = e.target.dataset?.kick; if (n) act('kick', { nick: n }) }
+  $('models').onclick = async (e) => {
+    if (!('check' in (e.target.dataset ?? {}))) return
+    const d = e.target.closest('details'), out = e.target.nextElementSibling
+    e.target.disabled = true; out.textContent = '부르는 중입니다'
+    try { if (dirty) { await save(); } const r = await send('check', { name: d.dataset.name }); out.textContent = `${r.seconds}초: ${r.text}` } catch (x) { out.textContent = x.message }
+    const now = document.querySelector(`#models details[data-i="${d.dataset.i}"] [data-check]`)      // 저장하면 목록을 새로 그리므로 다시 찾는다
+    if (now) { now.disabled = false; now.nextElementSibling.textContent = out.textContent }
+  }
+  document.body.classList.add('think', 'role')
+  toggle($('think'), 'think', $('log')); toggle($('role'), 'role', $('log'))
+  load().catch(fail); tick(); setInterval(tick, 1500)
+}
+</script>
+</body>
+</html>

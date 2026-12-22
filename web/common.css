@@ -1,0 +1,41 @@
+:root { color-scheme:dark; --bg:#1a1012; --deep:#120a0c; --ink:#f1e6da; --dim:#b8a49a; --line:#4a2f33; --red:#e2553f; --bone:#e9cfa0; --serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","AppleMyungjo","Batang",serif; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; overflow-x:clip; }
+h1, h2, h3 { font-family:var(--serif); line-height:1.2; margin:0; text-wrap:balance; }
+[hidden] { display:none !important; }
+button, input, select, textarea { font:inherit; }
+button { font-weight:700; line-height:1; min-height:44px; padding:0 18px; border:2px solid var(--red); border-radius:4px; background:transparent; color:var(--ink); cursor:pointer; }
+button.go { background:var(--red); color:var(--deep); }
+button:disabled { opacity:.45; cursor:default; }
+input:not([type=checkbox]), select, textarea { width:100%; min-height:44px; padding:8px 12px; border:1px solid #80605f; border-radius:4px; background:var(--deep); color:var(--ink); }
+input[type=checkbox] { width:22px; height:22px; accent-color:var(--red); flex:none; }
+textarea { resize:vertical; display:block; }
+:focus-visible { outline:3px solid var(--bone); outline-offset:2px; }
+.err { color:#ff9d8a; font-weight:700; margin:8px 0 0; }
+.err:empty { display:none; }
+.log h2 { font-size:30px; color:var(--bone); margin:56px 0 20px; }
+.talk { margin:0 0 24px; overflow-wrap:anywhere; }
+.talk b { font-size:17px; }
+.talk p { margin:2px 0 0; }
+.tag { display:none; margin-left:8px; font-size:13px; color:var(--dim); }
+.tag i { display:none; font-style:normal; }
+.final .tag { display:inline; font-size:16px; color:var(--bone); font-weight:700; }
+.who { color:var(--dim); font-size:14px; margin-left:8px; }
+.in { display:none; margin-top:6px !important; padding:8px 14px; background:var(--deep); color:var(--dim); font-size:15px; border-radius:4px; }
+.in::before { content:"속마음"; display:block; color:var(--red); font-size:13px; font-weight:700; }
+.host { font-family:var(--serif); font-size:18px; line-height:1.8; color:var(--bone); margin:0 0 28px; white-space:pre-line; }
+.fact { font-weight:700; margin:0 0 26px; }
+.clue { margin:0 0 28px; padding:16px 18px; background:var(--bone); color:#2b1a12; font-family:var(--serif); font-size:17px; border-radius:2px; }
+.clue b { display:block; font-size:14px; color:#8c2f1f; }
+.night { display:none; margin:0 0 22px; padding:12px 16px; background:#2b1519; border-radius:4px; }
+.votes { margin:0 0 26px; }
+.votes div { display:grid; grid-template-columns:4em minmax(0,1fr) 2.4em; gap:10px; align-items:center; margin:8px 0; font-weight:700; }
+.votes i { display:block; height:26px; background:var(--red); }
+.votes small { grid-column:2 / -1; color:var(--dim); font-size:14px; font-weight:400; }
+.win { font:700 clamp(36px,8vw,52px)/1.1 var(--serif); color:var(--red); margin:0 0 24px; }
+.error { color:#ff9d8a; font-size:14px; margin:0 0 16px; }
+.ballot { display:none; }
+.think .in, .think .ballot, .role .night { display:block; }
+.think .tag, .role .tag { display:inline; }
+.role .tag i, .final .tag i { display:inline; }
+.wolf { color:var(--red); font-weight:700; } .madman { color:var(--bone); font-weight:700; }
