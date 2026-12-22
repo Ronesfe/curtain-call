@@ -10,6 +10,7 @@ html { scroll-padding-top:72px; }
 header { background:var(--deep); text-align:center; padding:40px 16px 0; }
 h1 { font-size:clamp(32px,6vw,52px); }
 header p { max-width:36em; margin:14px auto 0; color:var(--dim); word-break:keep-all; text-wrap:balance; }
+header #play { font:700 22px/1.4 var(--serif); color:var(--bone); }
 header svg { display:block; width:100%; max-width:980px; margin:0 auto; }
 svg text { fill:var(--ink); font-weight:700; font-size:24px; text-anchor:middle; }
 nav { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; min-height:64px; padding:10px 16px; background:var(--red); color:var(--deep); font-weight:700; }
@@ -56,7 +57,8 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
 </head>
 <body>
 <header>
-  <h1 id="title">커튼콜</h1>
+  <h1>커튼콜</h1>
+  <p id="play" hidden></p>
   <p id="intro">AI와 사람이 섞여 앉은 추리극입니다. 누가 인랑이고 누가 AI인지는 막이 내린 뒤에 밝혀집니다.</p>
   <svg viewBox="0 0 760 330" role="img" aria-label="붉은 달 아래 불 켜진 창이 늘어선 저택. 창마다 참가자가 서 있고, 죽으면 불이 꺼진다">
     <circle cx="600" cy="96" r="70" fill="#e2553f"/><circle cx="578" cy="80" r="11" fill="#c5422f"/><circle cx="622" cy="118" r="16" fill="#c5422f"/>
@@ -160,7 +162,7 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
       setPeople(s.players)
       windows(s.players)
       seat(s.done ? null : s.you)
-      $('title').textContent = s.title
+      $('play').textContent = `오늘의 극본: ${s.title}`; $('play').hidden = false
       $('air').hidden = s.done
       $('now').textContent = s.open ? '' : s.status
       $('think').hidden = $('role').hidden = $('cast').hidden = !s.open
