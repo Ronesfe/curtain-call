@@ -1,60 +1,73 @@
-"""모델 없이 가짜 답으로 규칙과 비밀 새기를 시험한다.   python tests/test_engine.py [판 수]"""
+"""모델 없이 가짜 답으로 규칙과 비밀 새기를 두 언어로 시험한다.   python tests/test_engine.py [판 수] [첫 번호]"""
 import json, random, re, sys, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import engine, models
+import engine, models, novel
 from engine import KNIGHT, MADMAN, SEER, WOLF, Game
 
 PLAY = json.loads((ROOT / 'plays' / '저택.json').read_text(encoding='utf-8'))
-MODS = [{'name': f'모델이름{i}', 'kind': 'mock', 'strength': '강' if i < 4 else '약'} for i in range(7)]
+ENGLISH = json.loads((ROOT / 'plays' / 'invitation.en.json').read_text(encoding='utf-8'))
+MODS = [{'name': f'MODELNAME{i}', 'kind': 'mock', 'strength': '강' if i < 4 else '약'} for i in range(7)]
+MARK = r'SECRET<(\S+?)>'      # 속마음마다 누구 것인지 적어 두고 어디로 새는지 본다
+WORDS = {      # 언어마다 다른 찾을 글
+    'ko': {'host': ('점친', '귓속말'), 'me': r'참가자 (\S+?)이다', 'over': '게임이 끝났다', 'wolf': ('동료 인랑', '귓속말'), 'seer': '점친 결과', 'card': '[당신의 카드]',
+           'choose': r'고를 수 있는 사람: (.+)', 'night': ('점쳤다', '지킨다'), 'keys': ('속마음', '말', '대상')},
+    'en': {'host': ('Vision:', 'whisper from'), 'me': r'You are (\S+), a player', 'over': 'The game is over', 'wolf': ('Your packmates', 'whisper from'), 'seer': 'Vision:', 'card': '[Your card]',
+           'choose': r'You may choose: (.+)', 'night': ('Looked into', 'Stands guard'), 'keys': ('thought', 'say', 'target')},
+}
+HANGUL = re.compile('[가-힣]')
 
 
 def one(seed):
     rng, box = random.Random(seed), {}
+    play = ENGLISH if seed % 2 else PLAY
+    W, en = WORDS[play['lang']], play['lang'] == 'en'
     n, humans = rng.randint(5, 9), rng.randint(0, 3)
-    people = [{'nick': f'별명{i}', 'token': f't{i}'} for i in range(humans)]
+    people = [{'nick': f'NICK{i}', 'token': f't{i}'} for i in range(humans)]
     drama, anon = rng.random() < .7, rng.random() < .7
     text_of = lambda c: [c['secret'], c['want'], c['knows']['text']]
 
     def ask(m, system, user, *_):
         g = box['g']
-        if '"속마음"' not in system:      # 진행자
-            assert '비밀표시' not in user and '점친' not in user and '귓속말' not in user, '진행자에게 샘'
+        assert not en or not HANGUL.search(system + user), '영어판 지시에 한글: ' + str(HANGUL.search(system + user))
+        if f'"{W["keys"][0]}"' not in system:      # 진행자
+            assert 'SECRET<' not in user and not any(x in user for x in W['host']), '진행자에게 샘'
             assert not any(t in user for p in g.players for t in text_of(p.char)), '진행자에게 카드가 샘'
-            return '진행'
-        me, end = re.search(r'참가자 (\S+?)이다', system).group(1), '게임이 끝났다' in user
+            return 'host line'
+        me, end = re.search(W['me'], system).group(1), W['over'] in user
         p = next(x for x in g.players if x.name == me)
         assert p.alive or end, '죽은 자리에 물음'
-        assert all(o == me for o in re.findall(r'비밀표시(\S+?)끝', system + user)), '속마음이 샘'
-        assert p.role == WOLF or ('동료 인랑' not in user and '귓속말' not in user), '인랑끼리의 말이 샘'
-        assert p.role == SEER or '점친 결과' not in user, '점괘가 샘'
+        assert all(o == me for o in re.findall(MARK, system + user)), '속마음이 샘'
+        assert p.role == WOLF or not any(x in user for x in W['wolf']), '인랑끼리의 말이 샘'
+        assert p.role == SEER or W['seer'] not in user, '점괘가 샘'
         for x in g.players:
             assert x is p or not any(t in system + user for t in text_of(x.char)), f'{x.name}의 카드가 {me}에게 샘'
             assert end or not x.person or x.person['nick'] not in system + user, '사람인 것이 샘'
-        assert end or '모델이름' not in system + user, '모델 이름이 샘'
-        assert drama or '카드' not in system
-        c = re.search(r'고를 수 있는 사람: (.+)', user)
+        assert end or 'MODELNAME' not in system + user, '모델 이름이 샘'
+        assert drama == (W['card'] in system)
+        c = re.search(W['choose'], user)
         if rng.random() < .05:
-            return '깨진 답'
+            return 'broken'
         if rng.random() < .02:
-            raise models.ModelError('가짜 오류')
-        return '음 ' + json.dumps({'속마음': f'비밀표시{me}끝', '말': f'{me}의 말', '대상': rng.choice(c.group(1).split(', ')) if c else ''}, ensure_ascii=False)
+            raise models.ModelError('fake error')
+        return 'hm ' + json.dumps(dict(zip(W['keys'], (f'SECRET<{me}>', f'{me} speaks', rng.choice(c.group(1).split(', ')) if c else ''))), ensure_ascii=False)
 
     class Watched(Game):
         def ask_person(self, p, task, choices, speak):
             if rng.random() < .15:
                 p.missed += 1
                 return None
-            return f'비밀표시{p.name}끝', f'{p.name}의 말' if speak else '', rng.choice(choices) if choices else None
+            return f'SECRET<{p.name}>', f'{p.name} speaks' if speak else '', rng.choice(choices) if choices else None
 
         def emit(self, *a, **k):
             super().emit(*a, **k)
             v = self.public_view()
             s = json.dumps(v, ensure_ascii=False)
             out = [e['who'] for e in self.events if e.get('final')]
-            assert '비밀표시' not in s and '점쳤다' not in s and '지킨다' not in s, '손님 화면에 샘'
+            assert 'SECRET<' not in s and not any(x in s for x in W['night']), '손님 화면에 샘'
+            assert not en or not HANGUL.search(v['status'] + self.status + ''.join(e['text'] for e in self.events)), '영어판 화면에 한글'
             for p, q in zip(self.players, v['players']):
                 assert ('role' in q) == (p.name in out) and ('model' in q) == (p.name in out), '정체가 먼저 샘'
                 assert p.name in out or p.char['secret'] not in s, '카드가 먼저 샘'
@@ -64,10 +77,10 @@ def one(seed):
                     assert (self.person_view(p)['ghost'] is not None) == self.o['ghost']
                 elif p.person:
                     mine = json.dumps(self.person_view(p), ensure_ascii=False)
-                    assert all(o == p.name for o in re.findall(r'비밀표시(\S+?)끝', mine)) and not self.person_view(p)['ghost'], '남의 비밀이 샘'
-            if self.stage == engine.NIGHT:
+                    assert all(o == p.name for o in re.findall(MARK, mine)) and not self.person_view(p)['ghost'], '남의 비밀이 샘'
+            if self.stage == self.asleep:
                 assert not any(p.name in v['status'] for p in self.players), '밤에 누구 차례인지 샘'
-    g = box['g'] = Watched(PLAY, {'count': n, 'drama': drama, 'anonymous': anon, 'ghost': rng.random() < .5, 'laps': rng.randint(1, 2)}, MODS, people, MODS[0], ask, rng)
+    g = box['g'] = Watched(play, {'count': n, 'names': rng.choice(['', *engine.NAMES]),'drama': drama, 'anonymous': anon, 'ghost': rng.random() < .5, 'laps': rng.randint(1, 2)}, MODS, people, MODS[0], ask, rng)
     assert len(g.players) == n and sorted(p.role for p in g.players) == sorted(engine.roles_for(n)) and len({p.name for p in g.players}) == n
     assert sum(bool(p.person) for p in g.players) == humans
     if not humans:
@@ -77,13 +90,35 @@ def one(seed):
     assert g.winner, g.events[-1]
     assert sum(bool(e.get('final')) for e in g.events) == n
     v = g.public_view()
-    assert v['open'] and '비밀표시' in json.dumps(v, ensure_ascii=False) and ('truth' in [e['kind'] for e in v['events']]) == drama
+    assert v['open'] and 'SECRET<' in json.dumps(v, ensure_ascii=False) and ('truth' in [e['kind'] for e in v['events']]) == drama
     w, a = sum(p.alive and p.role == WOLF for p in g.players), sum(p.alive for p in g.players)
     assert (w == 0) if g.winner == '마을' else (w > 0 and w >= a - w), '승패 판정이 틀림'
     guards = [(e['day'], e['target']) for e in g.events if e['kind'] == 'secret' and e['role'] == KNIGHT]
     assert all(not (y[0] == x[0] + 1 and x[1] == y[1]) for x, y in zip(guards, guards[1:])), '같은 사람을 이어 지킴'
     assert not any(e['kind'] == 'secret' and e['role'] == WOLF and e['day'] == 0 for e in g.events), '첫날 밤 습격'
+    assert len(novel.chapters(g.events)) == g.day + 1, '소설 장 나누기'
+    story = novel.lines(g.events, (), g.t)
+    assert not en or not HANGUL.search(story), '영어 소설 재료에 한글'
     return g.winner
+
+
+def names():
+    """이름 바꾸기: 옛 이름이 어디에도 남지 않고, 정해 둔 인물이 그대로 이어지고, 조사가 맞는지."""
+    for play in (PLAY, ENGLISH):
+        old = [c['name'] for c in play['characters']]
+        for style in engine.NAMES:
+            new = engine.rename(play, style, random.Random(1))
+            got = [c.pop('name') for c in new['characters']]
+            assert [c.pop('key') for c in new['characters']] == old and len(set(got)) == 9
+            text = json.dumps(new, ensure_ascii=False)
+            assert not any(re.search(rf'\b{x}\b', text) for x in old), '옛 이름이 남음'
+            assert all(c['knows']['about'] in got and c['knows']['about'] in c['knows']['text'] for c in new['characters'])
+            for x in got if play is PLAY else ():
+                last = (ord(x[-1]) - 0xAC00) % 28 > 0
+                assert not re.search(x + ('[가는를와]' if last else '[은을과]') + '(?![가-힣])', text), f'조사가 틀림: {x}'
+    g = Game(ENGLISH, {'count': 5, 'names': 'japan'}, [{**MODS[0], 'character': 'Silas', 'max_seats': 1}, *MODS[1:]], rng=random.Random(3))
+    assert next(p for p in g.players if p.model.get('character')).char['key'] == 'Silas'
+    assert re.findall(r"(\S+): '(\S+)'", re.search(r'ROLE_EN = \{(.+?)\}', (ROOT / 'web' / 'common.js').read_text(encoding='utf-8'))[1].replace("'마을 사람'", '마을_사람')) == [(k.replace(' ', '_'), v) for k, v in engine.ENGLISH.items()], '화면의 역할 이름이 다름'
 
 
 def fixed():
@@ -136,7 +171,7 @@ def person():
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    fixed(), person()
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 300
-    won = [one(s) for s in range(n)]
+    names(), fixed(), person()
+    n, first = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((1, 300), (2, 0)))
+    won = [one(s) for s in range(first, first + n)]
     print(f'{n}판 모두 통과 | 마을 {won.count("마을")} 인랑 {won.count("인랑")}')

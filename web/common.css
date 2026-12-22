@@ -29,7 +29,7 @@ textarea { resize:vertical; display:block; }
 .clue b { display:block; font-size:14px; color:#8c2f1f; }
 .night { display:none; margin:0 0 22px; padding:12px 16px; background:#2b1519; border-radius:4px; }
 .votes { margin:0 0 26px; }
-.votes div { display:grid; grid-template-columns:4em minmax(0,1fr) 2.4em; gap:10px; align-items:center; margin:8px 0; font-weight:700; }
+.votes div { display:grid; grid-template-columns:5.6em minmax(0,1fr) max-content; gap:10px; align-items:center; margin:8px 0; font-weight:700; }
 .votes i { display:block; height:26px; background:var(--red); }
 .votes small { grid-column:2 / -1; color:var(--dim); font-size:14px; font-weight:400; }
 .win { font:700 clamp(36px,8vw,52px)/1.1 var(--serif); color:var(--red); margin:0 0 24px; }

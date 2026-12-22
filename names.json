@@ -1,0 +1,27 @@
+{
+  "korea": {
+    "label": ["한국", "Korean"],
+    "f": ["김서연/Seoyeon", "박지우/Jiwoo", "이수아/Sua", "최다은/Daeun", "정예린/Yerin", "조은채/Eunchae", "한소율/Soyul", "임가현/Gahyun", "송나경/Nagyung", "문채원/Chaewon"],
+    "m": ["김도윤/Doyun", "박시우/Siwoo", "이준혁/Junhyuk", "최건우/Gunwoo", "정태민/Taemin", "조현석/Hyunseok", "한재원/Jaewon", "임성빈/Sungbin", "송민호/Minho", "문지환/Jihwan"]
+  },
+  "english": {
+    "label": ["영미", "English"],
+    "f": ["에밀리/Emily", "샬럿/Charlotte", "그레이스/Grace", "헤이즐/Hazel", "올리비아/Olivia", "클라라/Clara", "매들린/Madeline", "아이비/Ivy", "베아트리스/Beatrice", "노라/Nora"],
+    "m": ["제임스/James", "헨리/Henry", "올리버/Oliver", "테오도르/Theodore", "아서/Arthur", "해리슨/Harrison", "루카스/Lucas", "세바스찬/Sebastian", "찰스/Charles", "휴고/Hugo"]
+  },
+  "japan": {
+    "label": ["일본", "Japanese"],
+    "f": ["사쿠라/Sakura", "유즈키/Yuzuki", "아카네/Akane", "치히로/Chihiro", "미사키/Misaki", "코토네/Kotone", "나나미/Nanami", "시오리/Shiori", "히나타/Hinata", "카에데/Kaede"],
+    "m": ["하루토/Haruto", "켄지/Kenji", "소스케/Sosuke", "류노스케/Ryunosuke", "다이치/Daichi", "아키라/Akira", "타쿠미/Takumi", "신이치/Shinichi", "카즈야/Kazuya", "히로시/Hiroshi"]
+  },
+  "france": {
+    "label": ["프랑스", "French"],
+    "f": ["카미유/Camille", "엘로디/Elodie", "마농/Manon", "클레르/Claire", "쥘리에트/Juliette", "세실/Cecile", "오드리/Audrey", "비올레트/Violette", "아멜리/Amelie", "소피/Sophie"],
+    "m": ["뤼시앵/Lucien", "마티외/Mathieu", "앙투안/Antoine", "에티엔/Etienne", "가스파르/Gaspard", "바스티앵/Bastien", "르네/Rene", "필리프/Philippe", "테오/Theo", "올리비에/Olivier"]
+  },
+  "spain": {
+    "label": ["스페인", "Spanish"],
+    "f": ["카르멘/Carmen", "루시아/Lucia", "이사벨/Isabel", "엘레나/Elena", "발렌티나/Valentina", "파울라/Paula", "마리솔/Marisol", "아드리아나/Adriana", "히메나/Jimena", "솔레다드/Soledad"],
+    "m": ["디에고/Diego", "하비에르/Javier", "알바로/Alvaro", "마테오/Mateo", "라파엘/Rafael", "엔리케/Enrique", "세르히오/Sergio", "호아킨/Joaquin", "파블로/Pablo", "이그나시오/Ignacio"]
+  }
+}

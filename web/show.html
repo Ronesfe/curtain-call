@@ -50,17 +50,17 @@ body.seated #cast { padding-bottom:140px; }
 #cast > * { max-width:760px; margin-left:auto; margin-right:auto; }
 #cast h2 { font-size:30px; color:var(--bone); margin-top:56px; }
 ul { list-style:none; padding:0; }
-li { display:grid; grid-template-columns:5em minmax(0,1fr) auto; gap:4px 12px; padding:14px 0; border-bottom:1px solid var(--line); align-items:baseline; }
+li { display:grid; grid-template-columns:6.5em minmax(0,1fr) auto; gap:4px 12px; padding:14px 0; border-bottom:1px solid var(--line); align-items:baseline; }
 li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-size:14px; }
 #note { color:var(--dim); font-size:14px; margin-top:28px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>커튼콜</h1>
+  <h1 data-en="Curtain Call">커튼콜</h1>
   <p id="play" hidden></p>
-  <p id="intro">AI와 사람이 섞여 앉은 추리극입니다. 누가 인랑이고 누가 AI인지는 막이 내린 뒤에 밝혀집니다.</p>
-  <svg viewBox="0 0 760 330" role="img" aria-label="붉은 달 아래 불 켜진 창이 늘어선 저택. 창마다 참가자가 서 있고, 죽으면 불이 꺼진다">
+  <p id="intro" data-en="A mystery play where AI and people sit side by side. Who is a Werewolf, and who is an AI, stays hidden until the curtain falls.">AI와 사람이 섞여 앉은 추리극입니다. 누가 인랑이고 누가 AI인지는 막이 내린 뒤에 밝혀집니다.</p>
+  <svg viewBox="0 0 760 330" role="img" aria-label="붉은 달 아래 불 켜진 창이 늘어선 저택. 창마다 참가자가 서 있고, 죽으면 불이 꺼진다" data-en-label="A mansion with lit windows under a red moon. A player stands in each window, and the light goes out when they die">
     <circle cx="600" cy="96" r="70" fill="#e2553f"/><circle cx="578" cy="80" r="11" fill="#c5422f"/><circle cx="622" cy="118" r="16" fill="#c5422f"/>
     <path d="M0 330V262L60 236L130 258L190 226L270 252H500L590 222L680 256L760 230V330Z" fill="#26161a"/>
     <path d="M6 330V168H64L108 104L152 168H300L380 58L460 168H608L652 104L696 168H754V330Z" fill="#070405"/>
@@ -68,25 +68,25 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
     <g id="windows"></g>
   </svg>
 </header>
-<nav><span id="air" hidden>LIVE</span><span id="now" role="status">연결하는 중입니다</span><button id="think" aria-pressed="false" hidden>속마음 보기</button><button id="role" aria-pressed="false" hidden>밤에 있었던 일 보기</button></nav>
+<nav><span id="air" hidden>LIVE</span><span id="now" role="status">연결하는 중입니다</span><button id="think" aria-pressed="false" hidden data-en="Private thoughts">속마음 보기</button><button id="role" aria-pressed="false" hidden data-en="Night events">밤에 있었던 일 보기</button></nav>
 <section id="lobby" hidden>
   <h2 id="seats"></h2>
   <p id="who"></p>
-  <form id="join"><label>별명<input id="nick" maxlength="12" autocomplete="off" required></label><label id="codebox">참가 암호<input id="code" maxlength="80" autocomplete="off"></label><button class="go">참가하기</button></form>
-  <button id="leave" hidden>참가 취소</button>
+  <form id="join"><label data-en="Nickname">별명<input id="nick" maxlength="12" autocomplete="off" required></label><label id="codebox" data-en="Join code">참가 암호<input id="code" maxlength="80" autocomplete="off"></label><button class="go" data-en="Join">참가하기</button></form>
+  <button id="leave" hidden data-en="Leave">참가 취소</button>
   <p class="err" id="joinerr" role="alert"></p>
 </section>
 <main id="log" class="log"></main>
-<section id="cast" hidden><h2>누가 누구였나</h2><ul id="list"></ul>
-<p id="note">말과 선택은 AI와 참가자가 했고, 표와 승패는 프로그램이 셌습니다. AI의 '속마음'은 "아무에게도 보이지 않는 진짜 생각"을 적게 한 글이며, 모델 내부의 추론 기록은 아닙니다. 등장인물은 모두 지어낸 사람입니다.</p></section>
-<section id="dock" hidden aria-label="내 자리">
-  <div id="bar"><p id="me"></p><span id="left" aria-label="남은 시간"></span><button id="more" aria-expanded="false">내 카드</button></div>
+<section id="cast" hidden><h2 data-en="Who was who">누가 누구였나</h2><ul id="list"></ul>
+<p id="note" data-en="The AI and the players did the talking and choosing; the program counted the votes and decided the result. An AI's private thought is text it was asked to write as &quot;what you really think, seen by nobody&quot;. It is not a log of the model's internal reasoning. All characters are fictional.">말과 선택은 AI와 참가자가 했고, 표와 승패는 프로그램이 셌습니다. AI의 '속마음'은 "아무에게도 보이지 않는 진짜 생각"을 적게 한 글이며, 모델 내부의 추론 기록은 아닙니다. 등장인물은 모두 지어낸 사람입니다.</p></section>
+<section id="dock" hidden aria-label="내 자리" data-en-label="My seat">
+  <div id="bar"><p id="me"></p><span id="left" aria-label="남은 시간" data-en-label="Time left"></span><button id="more" aria-expanded="false" data-en="My card">내 카드</button></div>
   <form id="ask" hidden>
     <p id="task"></p>
-    <div id="picks" role="radiogroup" aria-label="고를 사람"></div>
-    <label id="saidbox">할 말<textarea id="said" rows="3" maxlength="400"></textarea></label>
-    <label>속마음 (끝난 뒤에 공개됩니다, 비워도 됩니다)<input id="thought" maxlength="300" autocomplete="off"></label>
-    <button class="go">보내기</button>
+    <div id="picks" role="radiogroup" aria-label="고를 사람" data-en-label="Whom to choose"></div>
+    <label id="saidbox" data-en="What you say">할 말<textarea id="said" rows="3" maxlength="400"></textarea></label>
+    <label data-en="Private thought (shown after the game, optional)">속마음 (끝난 뒤에 공개됩니다, 비워도 됩니다)<input id="thought" maxlength="300" autocomplete="off"></label>
+    <button class="go" data-en="Send">보내기</button>
     <p class="err" id="askerr" role="alert"></p>
   </form>
   <div id="mine" hidden></div>
@@ -99,17 +99,19 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
 
   const windows = (players) => {
     const gap = players.length > 1 ? 672 / (players.length - 1) : 0, w = Math.min(68, gap * .66), h = w / 2
+    const wide = Math.max(...players.map(p => [...p.name].reduce((n, c) => n + (c > '\u2e80' ? 1 : .6), 0)))      // 긴 이름은 두 줄로 엇갈려 적는다
+    const zigzag = wide * 24 > gap, size = Math.min(24, gap * (zigzag ? 1.9 : 1) / wide)
     $('windows').innerHTML = players.map((p, i) => {
       const x = 44 + i * gap, off = !p.alive
       return `<path d="M${x - h} 280V${196 + h}a${h} ${h} 0 0 1 ${w} 0V280Z" fill="${off ? '#2a1d20' : '#e9b04f'}"/>`
         + (off ? '' : `<circle cx="${x}" cy="234" r="${w * .2}" fill="#1a1012"/><path d="M${x - w * .36} 280q2-32 ${w * .36}-32t${w * .36} 32Z" fill="#1a1012"/>`)
-        + `<text x="${x}" y="313" style="fill:${color(p.name)}${off ? ';opacity:.5;text-decoration:line-through' : ''}">${esc(p.name)}</text>`
+        + `<text x="${x}" y="${zigzag ? 301 + i % 2 * 23 : 313}" style="font-size:${size}px;fill:${color(p.name)}${off ? ';opacity:.5;text-decoration:line-through' : ''}">${esc(p.name)}</text>`
     }).join('')
   }
   const lobby = (l) => {
     $('lobby').hidden = !l.open
-    $('seats').textContent = `다음 판 ${l.count}자리`
-    $('who').textContent = l.people.length ? `참가: ${l.people.join(', ')}. 남은 자리는 AI가 앉습니다.` : '아직 참가한 사람이 없습니다. 남은 자리는 AI가 앉습니다.'
+    $('seats').textContent = L(`다음 판 ${l.count}자리`, `Next game: ${l.count} seats`)
+    $('who').textContent = (l.people.length ? L('참가: ', 'Joined: ') + l.people.join(', ') : L('아직 참가한 사람이 없습니다', 'Nobody has joined yet')) + L('. 남은 자리는 AI가 앉습니다.', '. AI will take the remaining seats.')
     $('join').hidden = l.mine || l.people.length >= l.count
     $('codebox').hidden = !l.code
     $('leave').hidden = !l.mine
@@ -120,11 +122,11 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
     $('dock').hidden = !y
     document.body.classList.toggle('seated', !!y)
     if (!y) return
-    $('me').innerHTML = `${nm(y.name)} <span class="${roleClass(y.role)}">${esc(y.role)}</span>${y.alive ? '' : '<span class="who">죽음</span>'}${y.away ? '<span class="who">AI가 대신하는 중</span>' : ''}`
-    let t = (y.away ? '<button id="back" class="go">내가 다시 하기</button>' : '') + para('할 일', y.guide) + para('말투', y.voice)
-    if (y.card) t += para('원하는 것', y.card.want) + para('숨기는 것', y.card.secret) + para('남에 대해 아는 것', y.card.knows)
-    if (y.notes.length) t += `<h3>나만 아는 것</h3>${y.notes.map(x => `<p>${esc(x)}</p>`).join('')}`
-    if (y.ghost) t += `<h3>유령이 본 정체</h3>${y.ghost.players.map(p => `<p>${nm(p.name)} <span class="${roleClass(p.role)}">${esc(p.role)}</span> <span class="who">${esc(p.model)}</span></p>`).join('')}<h3>유령이 엿들은 속마음</h3><div class="think role">${y.ghost.events.map(html).reverse().join('')}</div>`
+    $('me').innerHTML = `${nm(y.name)} <span class="${roleClass(y.role)}">${esc(roleName(y.role))}</span>${y.alive ? '' : `<span class="who">${L('죽음', 'dead')}</span>`}${y.away ? `<span class="who">${L('AI가 대신하는 중', 'an AI is filling in')}</span>` : ''}`
+    let t = (y.away ? `<button id="back" class="go">${L('내가 다시 하기', 'Take my seat back')}</button>` : '') + para(L('할 일', 'Your role'), y.guide) + para(L('말투', 'How you speak'), y.voice)
+    if (y.card) t += para(L('원하는 것', 'What you want'), y.card.want) + para(L('숨기는 것', 'What you hide'), y.card.secret) + para(L('남에 대해 아는 것', 'What you know about another'), y.card.knows)
+    if (y.notes.length) t += `<h3>${L('나만 아는 것', 'What only you know')}</h3>${y.notes.map(x => `<p>${esc(x)}</p>`).join('')}`
+    if (y.ghost) t += `<h3>${L('유령이 본 정체', 'Roles, as seen by a ghost')}</h3>${y.ghost.players.map(p => `<p>${nm(p.name)} <span class="${roleClass(p.role)}">${esc(roleName(p.role))}</span> <span class="who">${esc(p.model)}</span></p>`).join('')}<h3>${L('유령이 엿들은 속마음', 'Thoughts, as overheard by a ghost')}</h3><div class="think role">${y.ghost.events.map(html).reverse().join('')}</div>`
     if (t !== mineText) { mineText = t; $('mine').innerHTML = t; if ($('back')) $('back').onclick = () => send('back', {}, head()).then(tick, () => {}) }
     const q = y.asking
     $('ask').hidden = !q
@@ -139,14 +141,14 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
       if (q.speak) $('said').focus({ preventScroll: true })
       navigator.vibrate?.(200)
     }
-    document.title = q ? '내 차례입니다' : '커튼콜'
+    document.title = q ? L('내 차례입니다', 'Your turn') : L('커튼콜', 'Curtain Call')
   }
   const two = (n) => String(n).padStart(2, '0'), mmss = (n) => `${two(Math.floor(n / 60))}:${two(n % 60)}`
   const clock = () => {
     const left = Math.ceil((until - Date.now()) / 1000)
     $('left').textContent = until && left >= 0 ? mmss(left) : ''
     const wait = Math.ceil((startAt - Date.now()) / 1000)
-    if (startAt && wait > 0) $('now').textContent = `시작까지 ${mmss(wait)}`
+    if (startAt && wait > 0) $('now').textContent = L('시작까지 ', 'Starts in ') + mmss(wait)
   }
 
   async function tick() {
@@ -154,19 +156,20 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
     busy = true
     try {
       const s = await (await fetch(`state?game=${game}&since=${seen}`, { headers: head() })).json()
+      if (setLang(s.lang)) document.title = L('커튼콜', 'Curtain Call')
       lobby(s.lobby)
-      if (!s.game) { if (!startAt) $('now').textContent = '막이 오르기를 기다리고 있습니다'; seat(null); clock(); return }
+      if (!s.game) { if (!startAt) $('now').textContent = L('막이 오르기를 기다리고 있습니다', 'Waiting for the curtain to rise'); seat(null); clock(); return }
       const fresh = s.game !== game, atEnd = innerHeight + scrollY > document.body.scrollHeight - 260
       const from = $('log').lastElementChild?.getBoundingClientRect().top
       if (fresh) { if (s.game.split('-')[0] !== game.split('-')[0]) asked = 0; game = s.game; seen = 0; $('log').replaceChildren() }
       setPeople(s.players)
       windows(s.players)
       seat(s.done ? null : s.you)
-      $('play').textContent = `오늘의 극본: ${s.title}`; $('play').hidden = false
+      $('play').textContent = L('오늘의 극본: ', 'Tonight: ') + s.title; $('play').hidden = false
       $('air').hidden = s.done
       $('now').textContent = s.open ? '' : s.status
       $('think').hidden = $('role').hidden = $('cast').hidden = !s.open
-      if (s.open && fresh) $('list').innerHTML = s.players.map(p => `<li>${nm(p.name)}<span>${esc(p.model)}</span><span class="${roleClass(p.role)}">${esc(p.role)}</span><small>${esc(p.who)}${s.drama ? `. ${esc(p.card.secret)}` : ''}</small></li>`).join('')
+      if (s.open && fresh) $('list').innerHTML = s.players.map(p => `<li>${nm(p.name)}<span>${esc(p.model)}</span><span class="${roleClass(p.role)}">${esc(roleName(p.role))}</span><small>${esc(p.who)}${s.drama ? `. ${esc(p.card.secret)}` : ''}</small></li>`).join('')
       if (s.since === seen && s.events.length) {
         $('log').insertAdjacentHTML('beforeend', s.events.map(html).join(''))
         seen += s.events.length
@@ -175,7 +178,7 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
         else if (!s.open && (fresh ? s.events.length > 3 : atEnd)) scrollTo({ top: document.body.scrollHeight, behavior: fresh ? 'auto' : 'smooth' })
       }
       clock()
-    } catch { $('now').textContent = '연결을 다시 잇는 중입니다' }
+    } catch { $('now').textContent = L('연결을 다시 잇는 중입니다', 'Reconnecting') }
     finally { busy = false }
   }
 
@@ -194,7 +197,7 @@ li b { font-size:18px; } li small { grid-column:2 / -1; color:var(--dim); font-s
       $('ask').hidden = true; until = 0; clock(); tick()
     } catch (e) { $('askerr').textContent = e.message }
   }
-  $('more').onclick = () => { $('mine').hidden = !$('mine').hidden; $('more').setAttribute('aria-expanded', !$('mine').hidden); $('more').textContent = $('mine').hidden ? '내 카드' : '접기' }
+  $('more').onclick = () => { $('mine').hidden = !$('mine').hidden; $('more').setAttribute('aria-expanded', !$('mine').hidden); $('more').textContent = $('mine').hidden ? L('내 카드', 'My card') : L('접기', 'Close') }
   toggle($('think'), 'think', $('log')); toggle($('role'), 'role', $('log'))
   tick(); setInterval(tick, 1500); setInterval(clock, 1000)
 }

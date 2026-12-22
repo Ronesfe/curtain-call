@@ -1,6 +1,7 @@
-"""커튼콜 서버. 설치할 것 없이 파이썬 3.10 이상이면 돈다.
+"""커튼콜 서버. 설치할 것 없이 파이썬 3.10 이상이면 돈다. (English: README.en.md)
   python server.py          주인 화면과 손님 화면을 연다
   python server.py --demo   모델 없이 가짜 답으로 화면만 돌려 본다
+  --en 을 붙이면 처음 만드는 설정과 --demo 가 영어로 시작한다
 주인 화면(admin_port)은 모든 비밀이 보이고 설정을 바꿀 수 있다. 밖에 열지 않는다.
 손님 화면(public_port)은 구경하고 참가하는 곳이다. 밖으로 열 때는 이것만 연다.
 """
@@ -9,13 +10,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-import models, novel
-from engine import OPTIONS, ROLES, Game
+import lang, models, novel
+from engine import ENGLISH, NAMES, OPTIONS, ROLES, Game
+from lang import t
 
 HERE = Path(__file__).resolve().parent
 RECORDS, STORIES, CONFIG = HERE / 'records', HERE / 'stories', HERE / 'config.json'
+FILES = {'/common.js': 'text/javascript', '/common.css': 'text/css'}
 # 주인 화면에서 바꿀 수 있는 모델 칸. 주소, 명령, 키 이름은 config.json 을 직접 고쳐야 한다
 MODEL_FIELDS = {'on': bool, 'effort': str, 'temperature': float, 'max_tokens': int, 'strength': str, 'character': str, 'role': str, 'max_seats': int, 'extra': str}
+SAME = {'strong': '강', 'weak': '약', **{v: k for k, v in ENGLISH.items()}}      # 설정 파일에 영어로 적어도 되는 값
 
 
 class Bad(Exception):
@@ -24,25 +28,40 @@ class Bad(Exception):
 
 class Room:
     lock = threading.RLock()
-    game, number, people, start_at, story = None, '', [], 0, ''      # people = [{'nick', 'token'}] 다음 판에 앉을 사람
+    game, number, people, start_at, story, writing = None, '', [], 0, '', False      # people = [{'nick', 'token'}] 다음 판에 앉을 사람
     conf, demo = {}, False
 
     @classmethod
-    def load(cls):
+    def load(cls, english=False):
+        example = HERE / ('config.example.en.json' if english else 'config.example.json')
         if not CONFIG.exists() and not cls.demo:
-            shutil.copy(HERE / 'config.example.json', CONFIG)
-        cls.conf = json.loads((HERE / 'config.example.json' if cls.demo else CONFIG).read_text(encoding='utf-8'))
+            shutil.copy(example, CONFIG)
+        cls.conf = json.loads((example if cls.demo else CONFIG).read_text(encoding='utf-8'))
         cls.conf['options'] = {**OPTIONS, **cls.conf.get('options', {})}
+        for m in cls.conf['models']:
+            for k in ('strength', 'role'):
+                if m.get(k) in SAME:
+                    m[k] = SAME[m[k]]
         if cls.demo:
-            cls.conf['models'] = [{'name': f'가짜 {i}호', 'kind': 'mock', 'delay': .4, 'parallel': 9, 'on': True, 'strength': '강' if i < 4 else '약'} for i in range(1, 8)]
-            cls.conf['host'] = '가짜 1호'
+            cls.conf['models'] = [{'name': f'Mock {i}' if english else f'가짜 {i}호', 'kind': 'mock', 'delay': .4, 'parallel': 9, 'on': True, 'strength': '강' if i < 4 else '약'} for i in range(1, 8)]
+            cls.conf['host'] = cls.conf['models'][0]['name']
+        cls.speak()
 
     @classmethod
     def save(cls):
+        cls.speak()
         if not cls.demo:
             tmp = CONFIG.with_suffix('.tmp')
             tmp.write_text(json.dumps(cls.conf, ensure_ascii=False, indent=2), encoding='utf-8')
             tmp.replace(CONFIG)
+
+    @classmethod
+    def speak(cls):
+        """알림의 언어를 고른 극본에 맞춘다."""
+        try:
+            lang.NOW = 'en' if cls.play().get('lang') == 'en' else 'ko'
+        except Bad:
+            pass
 
     @classmethod
     def play(cls):
@@ -50,7 +69,18 @@ class Room:
         try:
             return json.loads((HERE / 'plays' / name).read_text(encoding='utf-8'))
         except (OSError, ValueError) as e:
-            raise Bad(f'극본 {name} 을 읽지 못했습니다: {e}')
+            raise Bad(t(f'극본 {name} 을 읽지 못했습니다: {e}', f'Could not read the play {name}: {e}'))
+
+    @staticmethod
+    def plays():
+        out = []
+        for f in sorted((HERE / 'plays').glob('*.json')):
+            try:
+                o = json.loads(f.read_text(encoding='utf-8'))
+                out.append({'file': f.name, 'title': o['title'], 'lang': 'en' if o.get('lang') == 'en' else 'ko'})
+            except (ValueError, KeyError):
+                pass
+        return out
 
     @classmethod
     def host_model(cls):
@@ -70,11 +100,11 @@ class Room:
         with cls.lock:
             cls.start_at = 0
             if cls.running():
-                raise Bad('이미 판이 돌고 있습니다')
+                raise Bad(t('이미 판이 돌고 있습니다', 'A game is already running'))
             mods = [m for m in cls.conf['models'] if m.get('on')]
             broken = [f'{m["name"]}: {models.ready(m)}' for m in mods if models.ready(m)]
             if broken:
-                raise Bad('부를 수 없는 모델이 켜져 있습니다. ' + ' / '.join(broken))
+                raise Bad(t('부를 수 없는 모델이 켜져 있습니다. ', 'Some models that are turned on cannot be called. ') + ' / '.join(broken))
             try:
                 cls.game = Game(cls.play(), cls.conf['options'], mods, cls.people, cls.host_model(), record=None if cls.demo else RECORDS)
             except ValueError as e:
@@ -90,28 +120,30 @@ class Room:
                 try:
                     cls.start()
                 except Bad as e:
-                    print('예약한 시작을 하지 못함:', e, flush=True)
+                    print(t('예약한 시작을 하지 못함:', 'Could not start as scheduled:'), e, flush=True)
 
     @classmethod
     def write_story(cls):
         g = cls.game
         if not g or not g.done or not g.winner:
-            raise Bad('끝난 판이 있어야 합니다')
+            raise Bad(t('끝난 판이 있어야 합니다', 'A finished game is needed'))
         if not cls.host_model():
-            raise Bad('소설을 쓸 진행자 모델이 없습니다')
-        if cls.story.startswith('쓰는 중'):
-            raise Bad('이미 쓰고 있습니다')
-        cls.story = '쓰는 중'
+            raise Bad(t('소설을 쓸 진행자 모델이 없습니다', 'There is no host model to write the story'))
+        if cls.writing:
+            raise Bad(t('이미 쓰고 있습니다', 'Already writing'))
+        cls.writing, cls.story = True, t('소설 쓰는 중', 'Writing the story')
 
         def work():
             try:
-                out = novel.write(g.play_data['title'], [p.full() for p in g.players], g.events, cls.host_model(), lambda i, n: setattr(cls, 'story', f'쓰는 중 {i}/{n}장'))
+                out = novel.write(g.play_data['title'], [p.full() for p in g.players], g.events, cls.host_model(),
+                                  lambda i, n: setattr(cls, 'story', t(f'소설 쓰는 중 {i}/{n}장', f'Writing the story, chapter {i} of {n}')), g.lang)
                 STORIES.mkdir(exist_ok=True)
                 f = STORIES / time.strftime('%Y%m%d_%H%M%S.md')
                 f.write_text(out, encoding='utf-8')
                 cls.story = f.name
             except Exception as e:
-                cls.story = f'쓰지 못함: {e}'
+                cls.story = t(f'소설을 쓰지 못함: {e}', f'Could not write the story: {e}')
+            cls.writing = False
         threading.Thread(target=work, daemon=True).start()
 
 
@@ -122,10 +154,10 @@ class Web(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send(self, body, kind='application/json; charset=utf-8', code=200):
+    def send(self, body, kind='application/json', code=200):
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
-        for k, v in (('Content-Type', kind), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY')):
+        for k, v in (('Content-Type', kind + '; charset=utf-8'), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY')):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
@@ -133,15 +165,15 @@ class Web(BaseHTTPRequestHandler):
     def body(self):
         n = int(self.headers.get('Content-Length') or 0) if (self.headers.get('Content-Length') or '0').isdigit() else 0
         if self.headers.get('X-Curtain') != '1':      # 다른 웹 페이지가 몰래 보내지 못하게
-            raise Bad('이 화면에서 보낸 것이 아닙니다')
+            raise Bad(t('이 화면에서 보낸 것이 아닙니다', 'This request did not come from this page'))
         if n > self.limit:
-            raise Bad('너무 깁니다')
+            raise Bad(t('너무 깁니다', 'Too long'))
         try:
             o = json.loads(self.rfile.read(n) or b'{}')
         except ValueError:
             o = None
         if not isinstance(o, dict):
-            raise Bad('읽을 수 없는 요청입니다')
+            raise Bad(t('읽을 수 없는 요청입니다', 'Unreadable request'))
         return o
 
     def handle_with(self, fn):
@@ -153,13 +185,17 @@ class Web(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == '/':
-            return self.send((HERE / 'web' / self.page).read_bytes(), 'text/html; charset=utf-8')
-        if u.path in ('/common.js', '/common.css'):
-            return self.send((HERE / 'web' / u.path[1:]).read_bytes(), ('text/javascript' if u.path.endswith('js') else 'text/css') + '; charset=utf-8')
+            return self.send((HERE / 'web' / self.page).read_bytes(), 'text/html')
+        if u.path in FILES:
+            return self.send((HERE / 'web' / u.path[1:]).read_bytes(), FILES[u.path])
         self.handle_with(lambda: self.get(u.path, {k: v[0] for k, v in parse_qs(u.query).items()}))
 
     def do_POST(self):
         self.handle_with(lambda: self.post(urlparse(self.path).path, self.body()))
+
+    @staticmethod
+    def nowhere():
+        return Bad(t('없는 주소입니다', 'No such address'))
 
     @staticmethod
     def tail(v, q, number):
@@ -177,13 +213,13 @@ class Guest(Web):
 
     def get(self, path, q):
         if path != '/state':
-            raise Bad('없는 주소입니다')
+            raise self.nowhere()
         token, g = self.headers.get('X-Token') or '', Room.game
         o = Room.conf['options']
         lobby = {'open': not Room.running(), 'people': [p['nick'] for p in Room.people], 'count': int(o['count']), 'code': bool(Room.conf.get('join_code')),
                  'mine': any(hmac.compare_digest(p['token'], token) for p in Room.people) if token else False, 'left': max(0, round(Room.start_at - time.time())) if Room.start_at else None}
         if not g:
-            return {'game': '', 'lobby': lobby}
+            return {'game': '', 'lobby': lobby, 'lang': lang.NOW}
         v = g.public_view()
         v = self.tail(v, q, Room.number + ('-open' if v['open'] else ''))
         me = Room.seat(token)
@@ -194,18 +230,18 @@ class Guest(Web):
         with Room.lock:
             if path == '/join':
                 if Room.running():
-                    raise Bad('판이 이미 시작됐습니다. 끝난 뒤에 들어올 수 있습니다')
+                    raise Bad(t('판이 이미 시작됐습니다. 끝난 뒤에 들어올 수 있습니다', 'The game has already started. You can join when it ends'))
                 code = str(Room.conf.get('join_code') or '')
                 if code and not hmac.compare_digest(code.encode(), str(o.get('code') or '').strip().encode()):
                     time.sleep(1)
-                    raise Bad('참가 암호가 다릅니다')
+                    raise Bad(t('참가 암호가 다릅니다', 'Wrong join code'))
                 nick = ' '.join(str(o.get('nick') or '').split())[:12]
                 if not nick:
-                    raise Bad('별명을 적어 주세요')
+                    raise Bad(t('별명을 적어 주세요', 'Enter a nickname'))
                 if any(p['nick'] == nick for p in Room.people):
-                    raise Bad('이미 있는 별명입니다')
+                    raise Bad(t('이미 있는 별명입니다', 'That nickname is taken'))
                 if len(Room.people) >= int(Room.conf['options']['count']):
-                    raise Bad('자리가 다 찼습니다')
+                    raise Bad(t('자리가 다 찼습니다', 'All seats are taken'))
                 token = secrets.token_urlsafe(24)
                 Room.people.append({'nick': nick, 'token': token})
                 return {'token': token}
@@ -214,7 +250,7 @@ class Guest(Web):
                 return
         me = Room.seat(token)
         if not me:
-            raise Bad('참가한 사람만 할 수 있습니다')
+            raise Bad(t('참가한 사람만 할 수 있습니다', 'Only players can do this'))
         if path == '/answer':
             why = Room.game.answer(me, o)
             if why:
@@ -222,7 +258,7 @@ class Guest(Web):
         elif path == '/back':
             me.missed = 0
         else:
-            raise Bad('없는 주소입니다')
+            raise self.nowhere()
 
 
 class Admin(Web):
@@ -233,29 +269,29 @@ class Admin(Web):
         ok = super().parse_request()
         host = (self.headers.get('Host') or '').rsplit(':', 1)[0] if ok else ''
         if ok and host not in ('localhost', *Room.conf['admin_addresses'], *Room.conf.get('admin_names', [])):      # 다른 이름으로 돌려 들어오는 것을 막는다
-            self.send({'error': f'허락하지 않은 주소입니다: {host}'}, code=403)
+            self.send({'error': t(f'허락하지 않은 주소입니다: {host}', f'Address not allowed: {host}')}, code=403)
             return False
         return ok
 
     def get(self, path, q):
         if path == '/state':
             g = Room.game
-            v = {'lobby': [p['nick'] for p in Room.people], 'left': max(0, round(Room.start_at - time.time())) if Room.start_at else None, 'story': Room.story}
+            v = {'lobby': [p['nick'] for p in Room.people], 'left': max(0, round(Room.start_at - time.time())) if Room.start_at else None, 'story': Room.story, 'writing': Room.writing}
             if not g:
                 return {**v, 'game': ''}
-            return {**v, **self.tail({'events': g.events[:], 'players': [p.full() for p in g.players], 'status': '멈춤' if not g.go.is_set() and not g.done else g.status,
+            return {**v, **self.tail({'events': g.events[:], 'players': [p.full() for p in g.players], 'status': t('멈춤', 'Paused') if not g.go.is_set() and not g.done else g.status,
                                       'paused': not g.go.is_set(), 'done': g.done, 'won': bool(g.winner)}, q, Room.number)}
         if path == '/config':
             play = Room.play()
-            return {'options': Room.conf['options'], 'host': Room.conf.get('host', ''), 'join_code': Room.conf.get('join_code', ''), 'play': Room.conf.get('play', '저택.json'),
-                    'plays': sorted(p.name for p in (HERE / 'plays').glob('*.json')), 'characters': [c['name'] for c in play['characters']], 'roles': ROLES, 'public_port': Room.conf['public_port'],
+            return {'options': Room.conf['options'], 'host': Room.conf.get('host', ''), 'join_code': Room.conf.get('join_code', ''), 'play': Room.conf.get('play', '저택.json'), 'lang': lang.NOW,
+                    'plays': Room.plays(), 'characters': [c['name'] for c in play['characters']], 'roles': ROLES, 'names': {k: v['label'] for k, v in NAMES.items()}, 'public_port': Room.conf['public_port'],
                     'models': [{**{k: m.get(k) for k in ('name', 'kind', 'model', *MODEL_FIELDS)}, 'problem': models.ready(m)} for m in Room.conf['models']]}
         if path.startswith('/story/'):
             f = STORIES / Path(unquote(path[7:])).name
             if f.suffix != '.md' or not f.exists():
-                raise Bad('없는 소설입니다')
+                raise Bad(t('없는 소설입니다', 'No such story'))
             return {'text': f.read_text(encoding='utf-8')}
-        raise Bad('없는 주소입니다')
+        raise self.nowhere()
 
     def post(self, path, o):
         g = Room.game
@@ -264,13 +300,13 @@ class Admin(Web):
         if path == '/check':
             m = next((m for m in Room.conf['models'] if m['name'] == o.get('name')), None)
             if not m:
-                raise Bad('없는 모델입니다')
-            t = time.time()
+                raise Bad(t('없는 모델입니다', 'No such model'))
+            began = time.time()
             try:
-                text = models.ask(m, '짧은 한국어 한 문장으로만 답하라.', '무대에 오르기 전의 각오를 말해 보라.')
+                text = models.ask(m, t('짧은 한국어 한 문장으로만 답하라.', 'Answer in one short English sentence only.'), t('무대에 오르기 전의 각오를 말해 보라.', 'Say how you feel before going on stage.'))
             except models.ModelError as e:
                 raise Bad(str(e))
-            return {'text': text[:200], 'seconds': round(time.time() - t, 1)}
+            return {'text': text[:200], 'seconds': round(time.time() - began, 1)}
         with Room.lock:
             if path == '/start':
                 wait = int(o.get('after') or 0)
@@ -289,7 +325,7 @@ class Admin(Web):
             elif path == '/story':
                 Room.write_story()
             else:
-                raise Bad('지금은 할 수 없습니다')
+                raise Bad(t('지금은 할 수 없습니다', 'Not possible right now'))
 
     @staticmethod
     def configure(o):
@@ -308,18 +344,19 @@ class Admin(Web):
                             else:
                                 m[k] = kind(got[k])
             except (TypeError, ValueError):
-                raise Bad('숫자 칸에 숫자가 아닌 것이 있습니다')
+                raise Bad(t('숫자 칸에 숫자가 아닌 것이 있습니다', 'A number field contains something that is not a number'))
             for k in ('host', 'join_code', 'play'):
                 if k in o:
                     conf[k] = str(o[k])[:80]
-            op, most = conf['options'], 0
-            before, Room.conf = Room.conf, conf
+            op, before, Room.conf = conf['options'], Room.conf, conf
             try:
                 most = len(Room.play()['characters'])
                 if not 5 <= op['count'] <= most:
-                    raise Bad(f'인원은 5명부터 {most}명까지입니다')
+                    raise Bad(t(f'인원은 5명부터 {most}명까지입니다', f'This play takes 5 to {most} players'))
                 if not (1 <= op['laps'] <= 5 and 15 <= op['speak_seconds'] <= 900 and 15 <= op['pick_seconds'] <= 900):
-                    raise Bad('토론은 1~5바퀴, 제한 시간은 15~900초로 적어 주세요')
+                    raise Bad(t('토론은 1~5바퀴, 제한 시간은 15~900초로 적어 주세요', 'Use 1 to 5 discussion rounds and time limits of 15 to 900 seconds'))
+                if op['names'] and op['names'] not in NAMES:
+                    raise Bad(t('없는 이름 목록입니다', 'No such name list'))
             except Bad:
                 Room.conf = before
                 raise
@@ -328,12 +365,13 @@ class Admin(Web):
 
 def serve():
     Room.demo = '--demo' in sys.argv
-    Room.load()
+    Room.load('--en' in sys.argv)
     c = Room.conf
     c.setdefault('admin_addresses', ['127.0.0.1'])
     ports = (8910, 8911) if Room.demo else (c.get('admin_port', 8900), c.get('public_port', 8901))
     c['public_port'] = ports[1]
-    for h, port, web, name in [(h, ports[0], Admin, '주인 화면') for h in c['admin_addresses']] + [(c.get('public_address', '127.0.0.1'), ports[1], Guest, '손님 화면')]:
+    for h, port, web, name in ([(h, ports[0], Admin, t('주인 화면', 'Owner page')) for h in c['admin_addresses']]
+                               + [(c.get('public_address', '127.0.0.1'), ports[1], Guest, t('손님 화면', 'Guest page'))]):
         s = ThreadingHTTPServer((h, port), web)
         s.daemon_threads = True
         threading.Thread(target=s.serve_forever, daemon=True).start()

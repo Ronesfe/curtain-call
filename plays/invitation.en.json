@@ -1,0 +1,91 @@
+{
+  "lang": "en",
+  "title": "The Unsigned Invitation",
+  "place": "a remote mansion",
+  "intro": "Ten years ago Ambrose Hale, the old master of this mansion, vanished overnight. No body, no letter. The case was closed as a man who simply walked away. Tonight everyone who received an unsigned invitation has gathered here, and every one of them is tied to that night. They can guess that the others are tied to it too. They do not know how.",
+  "host": "the unseen host who runs a death game in a remote mansion. You look down on the guests and speak with cold, unhurried elegance.",
+  "truth": "Ambrose Hale never died. He slipped away on his own to escape a family fighting over his fortune, and he paid several people to keep quiet. The host of this game, who gathered the ones who stayed silent and the one who kept searching, is Ambrose Hale himself.",
+  "characters": [
+    {
+      "name": "Marlowe", "sex": "m", "color": "#7fb0ff",
+      "who": "a 34-year-old former detective",
+      "voice": "Says little and worries at every contradiction. Short, blunt sentences.",
+      "want": "To leave this mansion without the ten-year-old case ever being reopened.",
+      "secret": "As a rookie you were given this case, took money, and closed it as a voluntary disappearance.",
+      "knows": { "about": "Vesper", "text": "Around that time you heard that Vesper had smuggled the old man's counseling records out." },
+      "clue": "A copy of the old case file turns up in the study drawer. The last page reads 'nothing further to pursue', and the name of the detective in charge has been cut out with a knife."
+    },
+    {
+      "name": "Vesper", "sex": "f", "color": "#6fe0c0",
+      "who": "a 29-year-old counselor",
+      "voice": "Gentle and polite, always probing at what others feel.",
+      "want": "To find out whether the records you leaked are still in this house before anyone brings them up.",
+      "secret": "When you ran errands at a counseling office, you sold the old man's session records to his family.",
+      "knows": { "about": "Juno", "text": "Those records mention a hidden granddaughter. Her age and hometown match Juno exactly." },
+      "clue": "A half-burned page of counseling notes lies in the fireplace ash. Only one line can be read: 'The children know everything I say. It is leaking from here.'"
+    },
+    {
+      "name": "Dorian", "sex": "m", "color": "#ffac4d",
+      "who": "a 31-year-old gambler",
+      "voice": "Sly and playful, enjoys rocking the table. Casual talk.",
+      "want": "To find the IOU you gave the old man and destroy it.",
+      "secret": "You owed the old man a fortune, and on the night he vanished you broke into the mansion to steal the IOU.",
+      "knows": { "about": "Scarlet", "text": "Scarlet was always broke, yet paid off every debt the week after the old man vanished." },
+      "clue": "An IOU slides out from behind a picture frame in the parlor. The sum is enormous, but where the borrower should have signed there is only a drawing of a playing card."
+    },
+    {
+      "name": "Juno", "sex": "f", "color": "#d29bff",
+      "who": "a 26-year-old math tutor",
+      "voice": "Argues from odds and voting patterns. Crisp and exact.",
+      "want": "To learn what happened to the old man, whatever it takes. Sometimes that matters more than surviving.",
+      "secret": "You are the granddaughter the old man kept hidden. You have been looking for him for ten years.",
+      "knows": { "about": "Bruno", "text": "In an old photograph your mother left you, Bruno is wearing the cook's uniform of this mansion." },
+      "clue": "A worn arithmetic notebook is found in the nursery. The cover says 'Problems Grandpa gave me'. Nobody ever mentioned that the old man had a grandchild."
+    },
+    {
+      "name": "Bruno", "sex": "m", "color": "#a5dc55",
+      "who": "a 42-year-old diner owner",
+      "voice": "Warm-hearted and quick-tempered. Rough, homely talk.",
+      "want": "To find a moment to tell someone what you pretended not to notice that night. But you cannot bear to be called a coward.",
+      "secret": "You were the cook here. You heard an argument that night and pretended you had not.",
+      "knows": { "about": "Dorian", "text": "That night you saw a younger Dorian slip out through the back door." },
+      "clue": "A ten-year-old menu is pinned to the kitchen wall. For the evening the old man vanished it says 'dinner for two, let the soup cool'. Whoever cooked that dinner knew there was a guest."
+    },
+    {
+      "name": "Scarlet", "sex": "f", "color": "#ff8dc0",
+      "who": "a 28-year-old stage actor",
+      "voice": "Theatrical, wears every feeling openly, and takes over the room.",
+      "want": "To keep anyone from realizing that the voice on that phone call was yours.",
+      "secret": "You were paid to phone people as the old man's secretary and lie that he had left on a long journey.",
+      "knows": { "about": "Edmund", "text": "Edmund is the one who asked for that phone call and handed over the money." },
+      "clue": "An old answering machine clicks on by itself. A young woman says, 'The master has left on a long journey.' Every word is so clear that it sounds like someone reading a script."
+    },
+    {
+      "name": "Wren", "sex": "f", "color": "#e6e9f5",
+      "who": "a 25-year-old aspiring mystery novelist",
+      "voice": "Quick, cheerful, and full of wild theories.",
+      "want": "To pull out as many secrets as you can, enough to turn tonight into a novel.",
+      "secret": "You wrote the text of the invitations for hire. You never learned who hired you. You wanted the money and the story.",
+      "knows": { "about": "Silas", "text": "In your research you saw that the page for that night had been torn out of the logbook of Silas's boat." },
+      "clue": "A first draft of the invitation is found in a wastebasket. The margins are crowded with notes such as 'make this more dramatic'. Whoever wrote the invitation is in this room."
+    },
+    {
+      "name": "Silas", "sex": "m", "color": "#c99b78",
+      "who": "a 53-year-old retired ship's captain",
+      "voice": "Slow and weighty, compares everything to the sea. Old-fashioned manners.",
+      "want": "To keep your promise to the old man and never admit that you sailed that night.",
+      "secret": "That night you secretly took the old man aboard and carried him to an island. You have heard nothing of him since.",
+      "knows": { "about": "Wren", "text": "You saw a stack of paper in Wren's bag, the very same paper as the invitations." },
+      "clue": "A torn page from a ship's log is found in a coat pocket in the hall. 'Departed at midnight. One passenger. Name not recorded.' The date is the night the old man vanished."
+    },
+    {
+      "name": "Edmund", "sex": "m", "color": "#ffe778",
+      "who": "a 38-year-old lawyer",
+      "voice": "Calm and formal, sums up the argument and turns the other side's words around.",
+      "want": "To make sure nobody finds the original of the will you altered.",
+      "secret": "At the family's request you altered the will, and you also arranged for the disappearance to be quietly buried.",
+      "knows": { "about": "Marlowe", "text": "Marlowe was paid to close the case. You delivered the envelope yourself." },
+      "clue": "Two wills are found in the safe. The dates and signatures match, but the heirs do not. Both envelopes carry the stamp of the same law office."
+    }
+  ]
+}

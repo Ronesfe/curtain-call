@@ -64,6 +64,17 @@ def main():
     text = call(ADMIN, 'GET', '/story/' + v['story'])[1]['text']
     (ROOT / 'stories' / v['story']).unlink()
     assert re.search(r'## 1장', text), text
+    # 언어 바꾸기: 극본을 영어로 바꾸면 알림과 다음 판이 영어가 된다
+    assert call(ADMIN, 'POST', '/config', {'play': 'invitation.en.json', 'options': {'names': 'japan'}})[0] == 200
+    v = call(ADMIN, 'GET', '/config')[1]
+    assert v['lang'] == 'en' and {p['lang'] for p in v['plays']} == {'ko', 'en'}
+    assert call(ADMIN, 'POST', '/config', {'options': {'names': 'nowhere'}}) == (400, {'error': 'No such name list'})
+    assert call(GUEST, 'POST', '/join', {'nick': 'a', 'code': 'x'}) == (400, {'error': 'Wrong join code'})
+    assert call(ADMIN, 'POST', '/start', {})[0] == 200
+    time.sleep(1)
+    v = call(GUEST, 'GET', '/state')[1]
+    assert v['lang'] == 'en' and not re.search('[가-힣]', json.dumps(v, ensure_ascii=False)), v
+    call(ADMIN, 'POST', '/stop', {})
     print(f'통과 | 사람 답 {answered}번, {n}줄, {time.time() - t0:.0f}초')
 
 

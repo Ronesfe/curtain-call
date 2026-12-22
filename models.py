@@ -7,6 +7,8 @@
 import json, os, random, re, shutil, subprocess, tempfile, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
+from lang import t
+
 HERE = Path(__file__).resolve().parent
 HIDE = {'creationflags': getattr(subprocess, 'CREATE_NO_WINDOW', 0)}
 CLI = ('claude', 'codex', 'agy')
@@ -26,14 +28,22 @@ def ready(m):
     """부를 수 있으면 빈 글, 아니면 까닭."""
     kind = m.get('kind')
     if kind in CLI:
-        return '' if shutil.which(kind) else f'{kind} 명령이 없습니다'
+        return '' if shutil.which(kind) else t(f'{kind} 명령이 없습니다', f'command not found: {kind}')
     if kind == 'openai':
         if not m.get('base_url'):
-            return 'base_url 이 없습니다'
-        return '' if not m.get('key_env') or key_of(m) else f'환경 변수 {m["key_env"]} 가 없습니다'
+            return t('base_url 이 없습니다', 'base_url is missing')
+        return '' if not m.get('key_env') or key_of(m) else t(f'환경 변수 {m["key_env"]} 가 없습니다', f'environment variable {m["key_env"]} is not set')
     if kind == 'command':
-        return '' if m.get('command') else 'command 가 없습니다'
-    return '' if kind == 'mock' else f'모르는 kind: {kind}'
+        return '' if m.get('command') else t('command 가 없습니다', 'command is missing')
+    return '' if kind == 'mock' else t(f'모르는 kind: {kind}', f'unknown kind: {kind}')
+
+
+def empty():
+    return t('빈 답', 'empty answer')
+
+
+def used_tools(used):
+    return t('도구를 써서 버림: ', 'dropped for using tools: ') + ', '.join(used)
 
 
 def ask(m, system, user, max_tokens=None):
@@ -48,7 +58,7 @@ def ask(m, system, user, max_tokens=None):
         text = call(m, system, user, max_tokens)
     text = re.sub(r'(?s)<think>.*?</think>|<\|channel>.*?<channel\|>', '', text or '').strip()
     if not text:
-        raise ModelError('빈 답')
+        raise ModelError(empty())
     return text
 
 
@@ -69,7 +79,7 @@ def openai(m, system, user, max_tokens):
                 text = json.loads(r.read())['choices'][0]['message'].get('content') or ''
             if text.strip():
                 return text
-            why = '빈 답 (max_tokens 가 모자랄 수 있습니다)'
+            why = empty() + t(' (max_tokens 가 모자랄 수 있습니다)', ' (max_tokens may be too small)')
         except urllib.error.HTTPError as e:
             why = f'{e.code} {e.read().decode("utf-8", "replace")[:160]}'
             if e.code not in (408, 409, 429) and e.code < 500:
@@ -85,7 +95,7 @@ def openai(m, system, user, max_tokens):
 def run(m, args, text=''):
     exe = shutil.which(args[0])
     if os.name == 'nt' and exe and exe.lower().endswith(('.cmd', '.bat')) and any(c in a for a in args[1:] for c in '&|<>^%"\n'):
-        raise ModelError(f'{args[0]} 이 .cmd 로 깔려 있어 긴 글을 안전하게 넘길 수 없습니다. exe 판을 까세요')
+        raise ModelError(t(f'{args[0]} 이 .cmd 로 깔려 있어 긴 글을 안전하게 넘길 수 없습니다. exe 판을 까세요', f'{args[0]} is installed as a .cmd file, which cannot take long text safely. Install the exe version'))
     env = {k: v for k, v in os.environ.items() if not k.startswith(('CLAUDE', 'ANTHROPIC'))}
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as room:
@@ -100,7 +110,7 @@ def run(m, args, text=''):
         except ValueError:
             pass
     if not out:
-        raise ModelError((r.stderr or r.stdout or '빈 답').strip()[-200:])
+        raise ModelError((r.stderr or r.stdout or empty()).strip()[-200:])
     return out
 
 
@@ -121,19 +131,19 @@ def codex(m, system, user, _):
     used = [i['type'] for i in items if i.get('type') not in ('agent_message', 'reasoning', 'error')]
     said = [i['text'] for i in items if i.get('type') == 'agent_message']
     if used or not said:
-        raise ModelError('도구를 써서 버림: ' + ', '.join(used) if used else str(out[-1])[:200])
+        raise ModelError(used_tools(used) if used else str(out[-1])[:200])
     return said[-1]
 
 
 def agy(m, system, user, _):
     room = 30000 - len(system)      # 윈도우 명령 한 줄의 길이 한계. 넘치면 오래된 기록부터 줄인다
-    user = user if len(user) < room else user[:600] + '\n(앞부분 줄임)\n' + user[-(room - 700):]
-    out = run(m, ['agy', '--print', system + '\n도구는 쓰지 마라.\n\n' + user, '--model', m['model'], *(['--effort', m['effort']] if m.get('effort') else []),
+    user = user if len(user) < room else user[:600] + '\n(...)\n' + user[-(room - 700):]
+    out = run(m, ['agy', '--print', system + ('\n도구는 쓰지 마라.\n\n' if re.search('[가-힣]', system) else '\nDo not use any tools.\n\n') + user, '--model', m['model'], *(['--effort', m['effort']] if m.get('effort') else []),
                   '--mode', 'plan', '--output-format', 'stream-json', '--disable-slash-commands'])
     used = {o['step_update'].get('step_type') for o in out if o.get('event') == 'step_update'} - {'agent_response', 'user_input', None}
     last = next((o['result'] for o in out if o.get('event') == 'result'), {})
     if used or last.get('status') != 'SUCCESS' or not last.get('response'):
-        raise ModelError('도구를 써서 버림: ' + ', '.join(used) if used else str(last)[:200])
+        raise ModelError(used_tools(used) if used else str(last)[:200])
     return last['response']
 
 
@@ -145,15 +155,19 @@ def command(m, system, user, max_tokens):
     except (subprocess.TimeoutExpired, OSError) as e:
         raise ModelError(type(e).__name__)
     if r.returncode or not r.stdout.strip():
-        raise ModelError((r.stderr or '빈 답').strip()[-200:])
+        raise ModelError((r.stderr or empty()).strip()[-200:])
     return r.stdout
 
 
 def mock(m, system, user, _):
     time.sleep(float(m.get('delay') or 0))
-    if '"속마음"' not in system:
-        return '밤이 깊고 저택은 고요합니다. (가짜 진행)'
-    c = re.search(r'고를 수 있는 사람: (.+)', user)
+    ko = re.search('[가-힣]', system)
+    if '"속마음"' not in system and '"thought"' not in system:
+        return '밤이 깊고 저택은 고요합니다. (가짜 진행)' if ko else 'The night is deep and the mansion is silent. (mock host)'
+    c = re.search(r'(?:고를 수 있는 사람|You may choose): (.+)', user)
+    target = random.choice(c.group(1).split(', ')) if c else ''
+    if not ko:
+        said = random.choice(('That story does not add up.', 'Someone here knows what that clue means.', 'Answer the question before you accuse me.'))
+        return json.dumps({'thought': 'Nobody will know this until the end. (mock)', 'say': said + ' (mock)', 'target': target})
     said = random.choice(('저쪽 말은 앞뒤가 맞지 않습니다.', '그 단서, 누군가는 알고 있겠지요.', '저를 의심하기 전에 답부터 해 주십시오.'))
-    return json.dumps({'속마음': '이 속셈은 끝날 때까지 아무도 모른다. (가짜)', '말': said + ' (가짜)',
-                       '대상': random.choice(c.group(1).split(', ')) if c else ''}, ensure_ascii=False)
+    return json.dumps({'속마음': '이 속셈은 끝날 때까지 아무도 모른다. (가짜)', '말': said + ' (가짜)', '대상': target}, ensure_ascii=False)
